@@ -12,8 +12,9 @@ const { formatAppearance, appearancesAreValid } = await import("../lib/task/appe
 
 const appearance = { olympiad: "LIO", year: "2027", stage: "school", divisions: ["junior", "senior"] };
 
-test("appearances use localized stage and group language", () => {
-  assert.equal(formatAppearance(appearance), "LIO 2027, skolas kārta, jaunākā un vecākā grupa");
+test("appearances omit the age group when both groups are included", () => {
+  assert.equal(formatAppearance(appearance), "LIO 2027, skolas kārta");
+  assert.equal(formatAppearance({ ...appearance, divisions: ["junior"] }), "LIO 2027, skolas kārta, jaunākā grupa");
   assert.equal(formatAppearance({ ...appearance, divisions: ["senior"] }), "LIO 2027, skolas kārta, vecākā grupa");
   assert.equal(formatAppearance({ ...appearance, divisions: [] }), "LIO 2027, skolas kārta");
 });

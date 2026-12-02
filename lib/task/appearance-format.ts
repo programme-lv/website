@@ -5,15 +5,8 @@ export const APPEARANCE_STAGES = ["school", "municipal", "national", "selection"
 
 export function formatAppearance(appearance: TaskAppearance): string {
   const divisions = appearance.divisions;
-  let group = "";
-  if (divisions.includes("junior") && divisions.includes("senior") && divisions.length === 2) {
-    group = "jaunākā un vecākā grupa";
-  } else if (divisions.length === 1) {
-    const labels: Record<string, string> = { junior: "jaunākā grupa", senior: "vecākā grupa" };
-    group = labels[divisions[0]] ?? divisions[0];
-  } else if (divisions.length > 0) {
-    group = divisions.join(", ");
-  }
+  const labels: Record<string, string> = { junior: "jaunākā grupa", senior: "vecākā grupa" };
+  const group = divisions.length === 1 ? labels[divisions[0]] ?? divisions[0] : "";
   const stage = stageLabel(appearance.stage).toLowerCase();
   return [
     `${appearance.olympiad} ${normalizeOriginYear(appearance.year)}`,
