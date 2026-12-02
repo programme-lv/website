@@ -7,6 +7,7 @@ import {
 	StatementImage,
 	SubtaskOverview,
 	Task,
+	TaskAppearance,
 	VisibleInputSubtask,
 	illustrationUrl,
 } from "@/types/task";
@@ -46,6 +47,7 @@ export default function TaskDetailsPage({ task }: { task: Task }) {
 						statement_subtasks={task.statement_subtasks}
 						vis_inp_st_inputs={task.visible_input_subtasks}
 						interactive={task.testing_type === "interactor"}
+						appearances={task.appearances}
 					/>
 				)}
 			</article>
@@ -110,16 +112,6 @@ function TaskHeader({ task }: { task: Task }) {
 					</div>
 				)}
 				</div>
-				{!!task.appearances?.length && (
-					<div className="mt-3 text-sm text-gray-700">
-						<p className="font-medium">Izmantots arī</p>
-						<ul>
-							{task.appearances.map((appearance, index) => (
-								<li key={index}>{formatAppearance(appearance)}</li>
-							))}
-						</ul>
-					</div>
-				)}
 			</div>
 		</header>
 	);
@@ -166,6 +158,7 @@ type MdViewProps = {
 	statement_subtasks?: SubtaskOverview[];
 	statement_images?: StatementImage[];
 	interactive?: boolean;
+	appearances?: TaskAppearance[];
 };
 
 function MdView({
@@ -175,6 +168,7 @@ function MdView({
 	statement_subtasks,
 	statement_images,
 	interactive,
+	appearances,
 }: MdViewProps) {
 	const sections = renderSections(md_statement, statement_images ?? []);
 	const notes = sections.notes || (interactive ? INTERACTIVE_NOTE : "");
@@ -287,11 +281,16 @@ function MdView({
 				</div>
 			)}
 
-			{notes && (
+			{(notes || !!appearances?.length) && (
 				<div>
 					<h2 className="mb-1 text-small font-semibold">Piezīmes</h2>
 					<div className={statementProseClass}>
-						<MarkdownRenderer content={notes} />
+						{notes && <MarkdownRenderer content={notes} />}
+						{!!appearances?.length && (
+							<p className={notes ? "mt-3" : undefined}>
+								Izmantots arī: {appearances.map(formatAppearance).join("; ")}.
+							</p>
+						)}
 					</div>
 				</div>
 			)}
