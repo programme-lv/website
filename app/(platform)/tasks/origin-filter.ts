@@ -202,21 +202,29 @@ export function taskMatchesFilters(
   query: string,
   sources?: TaskFilterSource[],
 ): boolean {
-  const source = task.source_id?.trim() || normalizeOlympiad(task.origin_olympiad);
-  if (filters.originId != null && source !== filters.originId) {
-    return false;
-  }
   const kind = sources?.find((item) => item.id === filters.originId)?.kind
     ?? (filters.originId === "PPS" || filters.originId === "other" ? "other" : "olympiad");
-  const applyOlympiadFilters = filters.originId != null && kind === "olympiad";
-  const year = normalizeYear(task.origin_year);
-  if (applyOlympiadFilters && filters.yearId != null && year !== filters.yearId) {
-    return false;
-  }
-  if (applyOlympiadFilters && filters.stageId != null && (task.olymp_stage ?? "") !== filters.stageId) {
-    return false;
-  }
-  if (applyOlympiadFilters && filters.ageGroupId != null && divisionKind(task.origin_divisions) !== filters.ageGroupId) {
+  const tuples = [
+    {
+      source: task.source_id?.trim() || normalizeOlympiad(task.origin_olympiad),
+      year: task.origin_year,
+      stage: task.olymp_stage,
+      divisions: task.origin_divisions,
+    },
+    ...(task.appearances ?? []).map((appearance) => ({
+      source: appearance.olympiad,
+      year: appearance.year,
+      stage: appearance.stage,
+      divisions: appearance.divisions,
+    })),
+  ];
+  if (filters.originId != null && !tuples.some((tuple) => (
+    tuple.source === filters.originId && (kind !== "olympiad" || (
+      (filters.yearId == null || normalizeYear(tuple.year) === filters.yearId) &&
+      (filters.stageId == null || tuple.stage === filters.stageId) &&
+      (filters.ageGroupId == null || divisionKind(tuple.divisions) === filters.ageGroupId)
+    ))
+  ))) {
     return false;
   }
   const needle = query.trim().toLowerCase();

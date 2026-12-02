@@ -44,3 +44,19 @@ test("older responses fall back to olympiads and origin_olympiad", () => {
   assert.equal(taskMatchesFilters({ ...task, source_id: undefined, origin_olympiad: "LIO" }, { originId: "LIO", yearId: null, stageId: null, ageGroupId: null }, "", fallback), true);
   assert.equal(decorateOriginTree(sources)[1].fullName, "Pirmā programmēšanas skola");
 });
+
+test("appearances match a complete tuple without duplicating tasks", () => {
+  const reused = { ...task, source_id: "LIO", origin_year: "2020", olymp_stage: "national", origin_divisions: ["senior"], appearances: [
+    { olympiad: "LIO", year: "2027", stage: "school", divisions: ["junior"] },
+    { olympiad: "BOI", year: "2027", stage: "national", divisions: ["senior"] },
+    { olympiad: "LIO", year: "2027", stage: "school", divisions: ["junior"] },
+  ] };
+  const selection = { originId: "LIO", yearId: "2027", stageId: "school", ageGroupId: "junior" };
+  assert.equal([reused].filter(t => taskMatchesFilters(t, selection, "", sources)).length, 1);
+  assert.equal(taskMatchesFilters(reused, { ...selection, yearId: "2020", stageId: "national", ageGroupId: "senior" }, "", sources), true);
+  assert.equal(taskMatchesFilters(reused, { ...selection, stageId: "national" }, "", sources), false);
+  assert.equal(taskMatchesFilters(reused, { ...selection, ageGroupId: "senior" }, "", sources), false);
+  assert.equal(taskMatchesFilters(reused, { ...selection, originId: "BOI" }, "", sources), false);
+  assert.equal(taskMatchesFilters({ ...reused, appearances: undefined }, selection, "", sources), false);
+  assert.equal(taskMatchesFilters({ ...reused, appearances: [] }, { ...selection, yearId: "2020", stageId: "national", ageGroupId: "senior" }, "", sources), true);
+});
