@@ -1,6 +1,6 @@
 # Task list filters
 
-`GET /task-filters` supplies the archive-wide counts shown beside source, year, stage and division options. Cards come from `GET /tasks` (still capped at 100). The main count in both the sidebar and mobile filter dialog is the number of cards in the same filtered list used by the grid, not a total from the archive. Selecting a filter or typing in Meklēt filters the loaded list in the browser. Meklēt matches name and origin notes, not the statement. It is debounced (~200ms) so keystrokes do not rebuild the card grid immediately.
+`GET /task-filters` supplies the archive-wide counts shown beside source, year, stage and division options. Cards come from the full preview list returned by `GET /tasks`. The main count in both the sidebar and mobile filter dialog is the number of cards in the same filtered list used by the grid, not a total from the archive. Selecting a filter or typing in Meklēt filters the loaded list in the browser. Meklēt matches name and origin notes, not the statement. It is debounced (~200ms) so keystrokes do not rebuild the card grid immediately.
 
 Active filters live in the URL (`q`, `origin`, `year`, `stage`, `age`) via `history.replaceState`, so refresh and back-from-task keep the selection without a server refetch on every click. Year/stage/age apply only to an olympiad source; stale parameters are ignored for PPS and Citi. The first render reads those params on the server so a shared or refreshed URL does not flash the unfiltered list.
 
@@ -30,4 +30,4 @@ Latvian labels (skolas, jaunākā, Citi) live on the website. Unknown olympiad/s
 
 Cards display only persisted `highlighted_tags` from the task list, in backend order, even when no origin is available. Missing tags render no stack. The admin task page edits the ordered assignments and catalogue; archived assignments remain visible until removed. Successful edits invalidate the task list and task detail caches.
 
-If the archive has more than 100 tasks, a selected origin leaf can show no cards until list pagination exists.
+Additional `appearances` are separate from the scalar original source. Filtering matches all selected olympiad fields against one original or additional tuple, and returns each loaded task only once. Archive option counts are distinct task counts per node, not appearance counts. Matching additional appearances requires the full previews from `GET /tasks`. Older previews without `appearances` use the original fields only.

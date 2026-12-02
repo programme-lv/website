@@ -19,7 +19,10 @@ export function illustrationUrl(img: IllustrationImage, variant: "list" | "view"
 
 type HighlightTag = { id: string; label: string; abbreviation?: string; english_label?: string };
 
+type TaskAppearance = { olympiad: string; year: string; stage: string; divisions: string[] };
+
 type Task = {
+    appearances?: TaskAppearance[];
     highlighted_tags?: HighlightTag[];
     short_task_id: string;
     task_full_name: string;
@@ -89,6 +92,7 @@ type CommunityStats = {
 };
 
 type TaskPreview = {
+    appearances?: TaskAppearance[];
     highlighted_tags?: HighlightTag[];
     short_id: string;
     full_name: string;
@@ -138,6 +142,7 @@ type TaskFilterTree = {
 
 export type {
     Task,
+    TaskAppearance,
     HighlightTag,
     IllustrationImage,
     SubtaskOverview,

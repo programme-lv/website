@@ -11,14 +11,17 @@ import { IconExternalLink } from "@tabler/icons-react";
 import Link from "next/link";
 import HighlightTagsEditor from "./highlight-tags";
 import type { loadHighlightTags } from "@/lib/task/highlight-tags";
+import AppearancesEditor from "./appearances";
+import type { loadAppearances } from "@/lib/task/appearances";
 import FileUpload from "@/components/file-upload";
 
 interface TaskEditFormProps {
     task: Task;
     highlights: Awaited<ReturnType<typeof loadHighlightTags>>;
+    appearances: Awaited<ReturnType<typeof loadAppearances>>;
 }
 
-export default function TaskEditForm({ task, highlights }: TaskEditFormProps) {
+export default function TaskEditForm({ task, highlights, appearances }: TaskEditFormProps) {
     const router = useRouter();
     const [isUploadingIllustration, setIsUploadingIllustration] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -132,6 +135,7 @@ export default function TaskEditForm({ task, highlights }: TaskEditFormProps) {
                         title="Difficulty rating editing not yet implemented"
                     />
                 </div>
+                <AppearancesEditor taskId={task.short_task_id} initial={appearances} />
                 <HighlightTagsEditor taskId={task.short_task_id} initial={highlights} />
             </div>
 

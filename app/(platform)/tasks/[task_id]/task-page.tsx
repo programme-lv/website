@@ -17,6 +17,7 @@ import GenericTable from "@/components/generic-table";
 import MarkdownRenderer from "@/components/markdown-renderer";
 import TaskDifficultyChip from "@/components/task-difficulty-chip";
 import { PPS_SOURCE_NAME } from "@/lib/task/origin-compact";
+import { formatAppearance } from "@/lib/task/appearance-format";
 import LIO_LOGO from "@/public/lio-logo-transparent.png";
 
 import InteractionTrace from "./interaction-trace";
@@ -109,6 +110,16 @@ function TaskHeader({ task }: { task: Task }) {
 					</div>
 				)}
 				</div>
+				{!!task.appearances?.length && (
+					<div className="mt-3 text-sm text-gray-700">
+						<p className="font-medium">Izmantots arī</p>
+						<ul>
+							{task.appearances.map((appearance, index) => (
+								<li key={index}>{formatAppearance(appearance)}</li>
+							))}
+						</ul>
+					</div>
+				)}
 			</div>
 		</header>
 	);
