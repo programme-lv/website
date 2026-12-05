@@ -7,6 +7,8 @@ import TestDetailsModal, { full_verdicts, short_verdicts, verdict_colors } from 
 import { TestRes } from "@/types/exec";
 import GenericTable, { Column } from "@/components/generic-table";
 import { renderMdLite } from "@/lib/render-md";
+import { renderButtonWithoutPersistence } from "@/components/ui/render-button-without-persistence";
+import { useHydrationReady } from "@/lib/use-hydration-ready";
 import "katex/dist/katex.min.css";
 import { SubmEval } from "@/types/subm";
 
@@ -149,6 +151,7 @@ export default function TestResultTable({ visible_details, subm_eval, test_resul
 }) {
     const [selectedTest, setSelectedTest] = useState<TestRes | null>(null);
     const [isOpen, setIsOpen] = useState(false);
+    const hydrated = useHydrationReady();
 
     const openTestDetails = (test: TestRes) => {
         setSelectedTest(test);
@@ -242,6 +245,9 @@ export default function TestResultTable({ visible_details, subm_eval, test_resul
                     variant="ghost"
                     size="sm"
                     onPress={() => openTestDetails(test)}
+                    isDisabled={!hydrated}
+                    isPending={!hydrated}
+                    render={renderButtonWithoutPersistence}
                     aria-label="Atvērt testa detaļas"
                     className="min-w-0 p-1 h-auto"
                 >

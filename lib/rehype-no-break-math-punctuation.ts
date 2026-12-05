@@ -2,7 +2,7 @@ import type { Element, ElementContent, Parent, Root } from "hast";
 import { SKIP, visit } from "unist-util-visit";
 
 const OPENING_PAREN = /\((\s*)$/;
-const CLOSING_PAREN = /^(\s*)\)/;
+const TRAILING_PUNCTUATION = /^(?:\s*[)\].,;:!?])+/;
 
 function classNameList(value: unknown): string[] {
   if (Array.isArray(value)) {
@@ -24,11 +24,11 @@ function isInlineKatex(node: Element, parent: Parent | undefined): boolean {
 }
 
 /**
- * Inline math is an unbreakable unit, and browsers may move it to the next line even when the
- * previous character is an opening parenthesis, leaving `(` dangling at the end of a line.
- * Wrap a parenthesised inline math node in a nowrap span so the parentheses travel with it.
+ * Browsers may break between inline math and adjacent punctuation, leaving
+ * an opening parenthesis before the formula or punctuation after it stranded.
+ * Wrap the formula and its punctuation so they travel together.
  */
-export function rehypeNoBreakParens() {
+export function rehypeNoBreakMathPunctuation() {
   return (tree: Root) => {
     visit(tree, "element", (node: Element, index: number | undefined, parent: Parent | undefined) => {
       if (index == null || parent == null || !isInlineKatex(node, parent)) {
@@ -38,8 +38,8 @@ export function rehypeNoBreakParens() {
       const prev = parent.children[index - 1];
       const next = parent.children[index + 1];
       const opening = prev?.type === "text" ? prev.value.match(OPENING_PAREN) : null;
-      const closing = next?.type === "text" ? next.value.match(CLOSING_PAREN) : null;
-      if (opening == null && closing == null) {
+      const trailing = next?.type === "text" ? next.value.match(TRAILING_PUNCTUATION) : null;
+      if (opening == null && trailing == null) {
         return;
       }
 
@@ -50,9 +50,9 @@ export function rehypeNoBreakParens() {
         prev.value = prev.value.slice(0, start);
       }
       children.push(node);
-      if (closing != null && next?.type === "text") {
-        children.push({ type: "text", value: closing[0] });
-        next.value = next.value.slice(closing[0].length);
+      if (trailing != null && next?.type === "text") {
+        children.push({ type: "text", value: trailing[0] });
+        next.value = next.value.slice(trailing[0].length);
       }
 
       parent.children.splice(index, 1, {

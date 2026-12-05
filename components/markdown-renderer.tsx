@@ -8,7 +8,7 @@ import { cn } from "./cn";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import { cssLength, remarkPandocImageAttrs } from "@/lib/pandoc-image-attrs";
-import { rehypeNoBreakParens } from "@/lib/rehype-no-break-parens";
+import { rehypeNoBreakMathPunctuation } from "@/lib/rehype-no-break-math-punctuation";
 import 'katex/dist/katex.min.css' // `rehype-katex` does not import the CSS for you
 
 type JsonComponent = {
@@ -126,12 +126,11 @@ export default function MarkdownRenderer({ content }: { content: string }) {
     return (
         <ReactMarkdown
             remarkPlugins={[remarkGfm, remarkMath, remarkPandocImageAttrs]}
-            rehypePlugins={[rehypeKatex, rehypeNoBreakParens]}
+            rehypePlugins={[rehypeKatex, rehypeNoBreakMathPunctuation]}
             components={components}
         >
             {content}
         </ReactMarkdown>
     );
 }
-
 

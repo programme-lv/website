@@ -22,7 +22,7 @@ import { formatAppearance } from "@/lib/task/appearance-format";
 import LIO_LOGO from "@/public/lio-logo-transparent.png";
 
 import InteractionTrace from "./interaction-trace";
-import TaskMeta from "./task-meta";
+import TaskMeta, { TaskEditLink } from "./task-meta";
 
 const INTERACTIVE_NOTE = 'Lai garantētu, ka jūsu programmas "vaicājumus" saņem vērtēšanas sistēma, jums ir "jāsinhronizē" (*flush*) izvaddatu plūsma (*stdout*) pēc katra vaicājuma. Vairāk par datu ievadi un izvadi interaktīvajos uzdevumos lasiet [šeit](/help/interactive).';
 
@@ -80,6 +80,7 @@ function TaskHeader({ task }: { task: Task }) {
 					{task.difficulty_rating > 0 && (
 						<TaskDifficultyChip difficulty_rating={task.difficulty_rating} size="md" />
 					)}
+					<TaskEditLink taskId={task.short_task_id} />
 				</div>
 				<div className="mt-3 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
 				{(isLio || isPps || originNote) && (

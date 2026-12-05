@@ -3,7 +3,6 @@ export const revalidate = 60; // 1 minute
 
 import Layout from "@/components/layout";
 import RealTimeSubmTable from "./live-subm-table";
-import { Suspense } from "react";
 import SubmissionsToolbar from "./submissions-toolbar";
 import { listSubmissionsServerSide } from "@/lib/subm/list-ss";
 import { PaginatedSubmListResponse } from "@/types/subm";
@@ -61,34 +60,22 @@ export default async function SubmissionListServerComponent(props: {
               ? "Nav iesūtījumu"
               : `Rāda iesūtījumus ${paginationOffset + 1}-${rangeEnd} no ${total}.`}
           </div>
-          <Suspense
-            fallback={
-              <div className="h-11 w-full min-w-0 rounded-sm border border-divider bg-default-100/80 md:h-auto md:min-h-11" />
-            }
-          >
-            <SubmissionsToolbar
-              currentPage={page}
-              totalPages={totalPages}
-              limit={limit}
-              totalSubmissions={total}
-            />
-          </Suspense>
+          <SubmissionsToolbar
+            currentPage={page}
+            totalPages={totalPages}
+            limit={limit}
+            totalSubmissions={total}
+          />
         </div>
 
         <div className="my-2 w-full min-w-0 md:my-3 md:overflow-x-auto md:rounded-sm md:border md:border-(--legacy-divider) md:bg-white md:p-3">
-          <Suspense
-            fallback={
-              <div className="p-4 text-center">Ielādē iesūtījumus...</div>
-            }
-          >
-            <RealTimeSubmTable
-              initial={submissionsResponse.page}
-              initialPagination={submissionsResponse.pagination}
-              search={search}
-              taskId={taskId}
-              mine={mine}
-            />
-          </Suspense>
+          <RealTimeSubmTable
+            initial={submissionsResponse.page}
+            initialPagination={submissionsResponse.pagination}
+            search={search}
+            taskId={taskId}
+            mine={mine}
+          />
         </div>
       </div>
     </Layout>
