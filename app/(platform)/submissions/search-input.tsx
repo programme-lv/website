@@ -4,6 +4,8 @@ import { useState, useEffect, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button, Input } from "@heroui/react";
 import LoadingSpinner from "@/components/loading-spinner";
+import { renderButtonWithoutPersistence } from "@/components/ui/render-button-without-persistence";
+import { useHydrationReady } from "@/lib/use-hydration-ready";
 import { IconSearch } from "@tabler/icons-react";
 
 export default function SearchInput({
@@ -15,6 +17,7 @@ export default function SearchInput({
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
+    const hydrated = useHydrationReady();
     const [search, setSearch] = useState(searchParams.get("search") || "");
     const [isPending, startTransition] = useTransition();
 
@@ -66,6 +69,7 @@ export default function SearchInput({
                 value={search}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
                 onKeyDown={handleKeyDown}
+                readOnly={!hydrated}
                 className={
                     fullWidth
                         ? "h-8 min-w-0 flex-1"
@@ -80,7 +84,9 @@ export default function SearchInput({
                 aria-label="Meklēt"
                 className="min-w-0 h-8 w-8 shrink-0"
                 onPress={handleSearch}
-                isDisabled={isPending || !canSubmitSearch}
+                isDisabled={!hydrated || isPending || !canSubmitSearch}
+                isPending={!hydrated || isPending}
+                render={renderButtonWithoutPersistence}
             >
                 {isPending ? (
                     <LoadingSpinner className="h-4 w-4" />

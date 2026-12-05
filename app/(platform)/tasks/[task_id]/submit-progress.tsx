@@ -1,19 +1,15 @@
 "use client";
 
-import { useContext, useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { IconX } from "@tabler/icons-react";
 
-import { AuthContext } from "@/app/providers";
 import { SubmListScoreBar } from "@/components/subm-table-score-bars";
 import { statusTranslations } from "@/components/submission-table";
 import { TextLink } from "@/components/ui/text-link";
-import { getMaxScorePerTask, getSubmissionClient, subscribeToSubmUpdates } from "@/lib/subms";
+import { getSubmissionClient, subscribeToSubmUpdates } from "@/lib/subms";
 import { formatScore } from "@/lib/format-score";
-import { listTasks } from "@/lib/task/tasks";
-import { MaxScore, MaxScorePerTask } from "@/types/scores";
+import { submissionVerdictBlocks } from "@/lib/submission-verdict-cells";
 import { DetailedSubmView, SubmEval, SubmListSseUpdate } from "@/types/subm";
-import { TaskPreview } from "@/types/task";
 
 const EVAL_POLL_MS = 2000;
 
@@ -77,51 +73,6 @@ function shouldApplyEval(current: SubmEval | null, next: SubmEval): boolean {
 		return true;
 	}
 	return evalProgress(next) > evalProgress(current);
-}
-
-function isFullySolved(score: MaxScore | undefined): boolean {
-	return Boolean(score && score.possible > 0 && score.received >= score.possible);
-}
-
-function pickNextUnsolvedTask(
-	tasks: TaskPreview[],
-	scores: MaxScorePerTask | undefined,
-	currentTaskId: string,
-): TaskPreview | undefined {
-	return [...tasks]
-		.sort((a, b) => {
-			if (a.difficulty_rating !== b.difficulty_rating) {
-				return a.difficulty_rating - b.difficulty_rating;
-			}
-			return a.short_id.localeCompare(b.short_id);
-		})
-		.find((task) => task.short_id !== currentTaskId && !isFullySolved(scores?.[task.short_id]));
-}
-
-function NextTaskLink({ currentTaskId }: { currentTaskId: string }) {
-	const { user } = useContext(AuthContext);
-	const tasksQuery = useQuery({
-		queryKey: ["tasks"],
-		queryFn: listTasks,
-	});
-	const scoresQuery = useQuery({
-		queryKey: ["userScores", user?.username],
-		queryFn: () => getMaxScorePerTask(user?.username ?? ""),
-		enabled: Boolean(user?.username),
-	});
-
-	const tasks =
-		tasksQuery.data?.status === "success" ? (tasksQuery.data.data ?? []) : [];
-	const next = pickNextUnsolvedTask(tasks, scoresQuery.data, currentTaskId);
-	if (!next) {
-		return null;
-	}
-
-	return (
-		<TextLink color="primary" href={`/tasks/${next.short_id}`}>
-			Nākamais uzdevums
-		</TextLink>
-	);
 }
 
 function isFullScore(score: SubmEval["score_info"]): boolean {
@@ -261,18 +212,13 @@ export default function SubmitProgress({ subm, onRunningChange, onClose }: Submi
 	}, [evalData, subm.subm_uuid]);
 
 	const headline = evalData ? finishCopy(evalData) : null;
-	const fullySolved = Boolean(
-		evalData &&
-			evalData.eval_stage === "finished" &&
-			isFullScore(evalData.score_info),
-	);
 	const showBoxes =
 		evalData &&
 		evalData.verdicts.length > 0 &&
 		evalData.eval_error !== "compilation" &&
 		evalData.eval_error !== "internal" &&
 		evalData.eval_error !== "tester_unavailable";
-	const exampleTestIdSet = new Set(evalData?.example_test_ids ?? []);
+	const verdictBlocks = showBoxes ? submissionVerdictBlocks(evalData) : [];
 	const statusLabel = evalData
 		? (statusTranslations[evalData.eval_stage] ?? evalData.eval_stage)
 		: "Gaida";
@@ -280,18 +226,37 @@ export default function SubmitProgress({ subm, onRunningChange, onClose }: Submi
 	return (
 		<div className="shrink-0 border-b border-divider px-3 py-2">
 			<div className="flex flex-col gap-2">
-				<div className="flex items-start justify-between gap-2">
-					<div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-						<p className="text-sm font-medium">
-							Iesūtījums{" "}
+				<div className="flex items-start gap-2">
+					<div className="flex min-h-8 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
+						<p className="whitespace-nowrap text-sm">
 							<TextLink color="primary" href={`/submissions/${subm.id}`}>
-								<span className="font-mono">{subm.id}</span>
-							</TextLink>
+								Skatīt iesūtījumu
+							</TextLink>.
 						</p>
 						<p className="text-sm text-default-700" aria-live="polite">
 							{headline ?? statusLabel}
 						</p>
-						{fullySolved && <NextTaskLink currentTaskId={subm.task_id} />}
+						{evalData && (
+							<>
+								<span className="shrink-0 whitespace-nowrap text-sm tabular-nums text-default-700">
+									{formatScore(
+										evalData.score_info.received,
+										evalData.score_info.possible,
+										evalData.score_info.received_tenths,
+										evalData.score_info.possible_tenths,
+									).replace(" / ", "/")}
+								</span>
+								<div className="min-w-12 flex-1 -translate-y-0.5">
+									<SubmListScoreBar
+										green={evalData.score_info.score_bar.green}
+										red={evalData.score_info.score_bar.red}
+										gray={evalData.score_info.score_bar.gray}
+										yellow={evalData.score_info.score_bar.yellow}
+										purple={evalData.score_info.score_bar.purple}
+									/>
+								</div>
+							</>
+						)}
 					</div>
 					<button
 						aria-label="Aizvērt iesūtījuma rezultātu"
@@ -302,38 +267,28 @@ export default function SubmitProgress({ subm, onRunningChange, onClose }: Submi
 						<IconX size={18} aria-hidden />
 					</button>
 				</div>
-				{evalData && showBoxes && (
-					<div className="flex flex-wrap gap-1">
-						{Array.from(evalData.verdicts).map((verdict, i) =>
-							exampleTestIdSet.has(i + 1) ? null : (
-								<div
-									key={i}
-									className={`size-4 rounded-sm ${VERDICT_BOX_CLASS[verdict] ?? "bg-[#a0aec0]"}`}
-									title={`Tests ${i + 1}: ${VERDICT_LABEL[verdict] ?? verdict}`}
-								/>
-							),
-						)}
-					</div>
-				)}
-				{evalData && (
-					<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-						<div className="min-w-0 flex-1 basis-[10rem]">
-							<SubmListScoreBar
-								green={evalData.score_info.score_bar.green}
-								red={evalData.score_info.score_bar.red}
-								gray={evalData.score_info.score_bar.gray}
-								yellow={evalData.score_info.score_bar.yellow}
-								purple={evalData.score_info.score_bar.purple}
-							/>
-						</div>
-						<span className="shrink-0 tabular-nums text-default-700">
-							{formatScore(
-								evalData.score_info.received,
-								evalData.score_info.possible,
-								evalData.score_info.received_tenths,
-								evalData.score_info.possible_tenths,
-							)}
-						</span>
+				{verdictBlocks.length > 0 && (
+					<div className="flex max-h-40 flex-wrap items-center gap-2 overflow-y-auto">
+						{verdictBlocks.map(block => (
+							<div
+								key={block.subtask ?? "other"}
+								role={block.subtask !== null ? "group" : undefined}
+								aria-label={block.subtask !== null ? `${block.subtask}. apakšuzdevums` : undefined}
+								className={`flex max-w-full flex-wrap gap-1 ${
+									block.subtask !== null ? "rounded-md border border-default-300 p-1" : ""
+								}`}
+							>
+								{block.cells.map(cell => (
+									<div
+										key={cell.id}
+										role="img"
+										className={`size-4 shrink-0 rounded-sm ${VERDICT_BOX_CLASS[cell.verdict] ?? "bg-[#a0aec0]"}`}
+										title={`${cell.label}: ${VERDICT_LABEL[cell.verdict] ?? cell.verdict}`}
+										aria-label={`${cell.label}: ${VERDICT_LABEL[cell.verdict] ?? cell.verdict}`}
+									/>
+								))}
+							</div>
+						))}
 					</div>
 				)}
 			</div>

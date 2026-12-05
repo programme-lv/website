@@ -24,14 +24,14 @@ After changing the parser:
 2. Confirm `{width=24em}` is not visible as text.
 3. Confirm the image's computed width is `24em`.
 
-## Parentheses around inline math
+## Punctuation around inline math
 
-Inline math is an unbreakable unit, but browsers may still break the line between an opening parenthesis and the math, leaving `(` dangling at the end of a line.
-`lib/rehype-no-break-parens.ts` wraps inline math that is directly adjacent to `(` or `)` — with optional whitespace — in a `<span style="white-space: nowrap">`.
+Browsers may break the line between inline math and adjacent punctuation, leaving `(` at the end of a line or a period alone on the next line.
+`lib/rehype-no-break-math-punctuation.ts` wraps inline math with an adjacent opening parenthesis or trailing punctuation (`)`, `]`, `.`, `,`, `;`, `:`, `!`, `?`), including optional whitespace, in a `<span style="white-space: nowrap">`.
 It runs after `rehype-katex` in both pipelines (`lib/render-md.ts` for statements and `components/markdown-renderer.tsx` for React-rendered sections), and skips display math wrapped in `katex-display`.
 The visitor must keep returning `SKIP`, otherwise the newly created wrapper is visited again and the math gets wrapped repeatedly.
 
-Verify with a statement containing `($1 \leq K \leq 99$)`: slowly narrow the text column (or resize the viewport) and confirm the `(` never ends a line.
+Verify with a statement containing `($1 \leq K \leq 99$).`: slowly narrow the text column (or resize the viewport) and confirm the parentheses and period stay with the formula.
 
 ## Interactive task traces
 

@@ -6,6 +6,8 @@ import { Button, Modal, cn } from "@heroui/react";
 import { IconFilter } from "@tabler/icons-react";
 
 import PaginationControl from "@/components/pagination-control";
+import { renderButtonWithoutPersistence } from "@/components/ui/render-button-without-persistence";
+import { useHydrationReady } from "@/lib/use-hydration-ready";
 import SearchInput from "./search-input";
 
 type SubmissionsToolbarProps = {
@@ -31,6 +33,7 @@ export default function SubmissionsToolbar({
   totalSubmissions,
 }: SubmissionsToolbarProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const hydrated = useHydrationReady();
   const hasActiveFilters = useHasActiveFilters();
 
   const offset = (currentPage - 1) * limit;
@@ -70,6 +73,9 @@ export default function SubmissionsToolbar({
               hasActiveFilters && "border-primary text-primary"
             )}
             onPress={() => setFiltersOpen(true)}
+            isDisabled={!hydrated}
+            isPending={!hydrated}
+            render={renderButtonWithoutPersistence}
           >
             <IconFilter size={16} aria-hidden />
             Filtri

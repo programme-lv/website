@@ -17,11 +17,26 @@ function submitAfterLoginKey(taskId: string) {
 	return `open-submit:${taskId}`;
 }
 
+export function TaskEditLink({ taskId }: { taskId: string }) {
+	const { user } = useContext(AuthContext);
+	if (user?.username !== "admin") return null;
+
+	return (
+		<Link
+			aria-label="Rediģēt uzdevumu"
+			title="Rediģēt uzdevumu"
+			className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-default-700 hover:bg-gray-100 print:hidden"
+			href={`/admin/task/${taskId}`}
+		>
+			<IconPencil size={18} aria-hidden />
+		</Link>
+	);
+}
+
 export default function TaskMeta({ task }: { task: Task }) {
 	const { user } = useContext(AuthContext);
 	const pathname = usePathname();
 	const router = useRouter();
-	const userIsAdmin = user?.username === "admin";
 	const [loginOpen, setLoginOpen] = useState(false);
 	const [submitOpen, setSubmitOpen] = useState(false);
 	const submitHref = `/tasks/${task.short_task_id}/submit`;
@@ -99,19 +114,6 @@ export default function TaskMeta({ task }: { task: Task }) {
 					)}
 					{user && (
 						<TaskSubmissionsLink taskId={task.short_task_id} username={user.username} />
-					)}
-					{userIsAdmin && (
-						<Button
-							fullWidth
-							icon={<IconPencil size={16} aria-hidden />}
-							iconPosition="end"
-							size="sm"
-							type="button"
-							variant="default"
-							onClick={() => router.push(`/admin/task/${task.short_task_id}`)}
-						>
-							Rediģēt uzdevumu
-						</Button>
 					)}
 				</div>
 			</div>

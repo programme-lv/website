@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React from "react";
+import Link from "next/link";
 import { Pagination } from "@heroui/react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+
+import {
+  paginationHref,
+  paginationNavigation,
+  visiblePageTokens,
+} from "@/lib/pagination";
 
 interface PaginationControlProps {
   currentPage: number;
@@ -12,70 +19,29 @@ interface PaginationControlProps {
   variant?: "full" | "prevNext";
 }
 
-/** Page numbers plus ellipsis markers for gaps (HeroUI v3 compound Pagination). */
-function visiblePageTokens(
-  current: number,
-  total: number,
-  siblings: number
-): (number | "ellipsis")[] {
-  if (total < 1) return [];
-  if (total === 1) return [1];
-
-  const left = Math.max(current - siblings, 1);
-  const right = Math.min(current + siblings, total);
-
-  const pages = new Set<number>();
-  pages.add(1);
-  pages.add(total);
-  for (let p = left; p <= right; p++) pages.add(p);
-
-  const sorted = Array.from(pages).sort((a, b) => a - b);
-  const out: (number | "ellipsis")[] = [];
-  for (let i = 0; i < sorted.length; i++) {
-    if (i > 0 && sorted[i] - sorted[i - 1] > 1) {
-      out.push("ellipsis");
-    }
-    out.push(sorted[i]);
-  }
-  return out;
-}
-
+/*
+ * Navigation uses native NextLink anchors, not RAC buttons with onPress.
+ * The anchor href is valid in the server-rendered HTML, so pagination works
+ * before hydration and without JavaScript; no pending state is needed.
+ */
 export default function PaginationControl({
   currentPage,
   totalPages,
   limit,
   variant = "full",
 }: PaginationControlProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [isChangingPage, setIsChangingPage] = useState(false);
-
-  useEffect(() => {
-    setIsChangingPage(false);
-  }, [currentPage]);
-
-  const pageTokens = useMemo(
-    () => visiblePageTokens(currentPage, totalPages, 1),
-    [currentPage, totalPages]
-  );
-
-  const handlePageChange = async (page: number) => {
-    if (page < 1 || page > totalPages || page === currentPage) return;
-    setIsChangingPage(true);
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", page.toString());
-    if (limit) {
-      params.set("limit", limit.toString());
-    }
-
-    await router.push(`${pathname}?${params.toString()}`);
-  };
 
   if (totalPages < 1) {
     return null;
   }
+
+  const pageTokens = visiblePageTokens(currentPage, totalPages, 1);
+  const { previousPage, nextPage } = paginationNavigation(
+    currentPage,
+    totalPages
+  );
 
   /* Flat grey pills + blue active: HeroUI defaults are very low-contrast on white. */
   const navClass =
@@ -98,24 +64,55 @@ export default function PaginationControl({
         >
           <Pagination.Content className="flex min-h-0 min-w-0 flex-nowrap items-center gap-1 py-0">
             <Pagination.Item className="shrink-0">
-              <Pagination.Previous
-                aria-label="Iepriekšējā lapa"
-                className={navClassCompact}
-                isDisabled={currentPage <= 1 || isChangingPage}
-                onPress={() => void handlePageChange(currentPage - 1)}
-              >
-                <Pagination.PreviousIcon />
-              </Pagination.Previous>
+              {previousPage === null ? (
+                <span
+                  role="link"
+                  aria-disabled="true"
+                  aria-label="Iepriekšējā lapa"
+                  data-slot="pagination-previous"
+                  className={`${navClassCompact} pagination__link pagination__link--nav`}
+                >
+                  <Pagination.PreviousIcon />
+                </span>
+              ) : (
+                <Link
+                  prefetch={false}
+                  href={paginationHref(
+                    pathname,
+                    searchParams,
+                    previousPage,
+                    limit
+                  )}
+                  aria-label="Iepriekšējā lapa"
+                  data-slot="pagination-previous"
+                  className={`${navClassCompact} pagination__link pagination__link--nav`}
+                >
+                  <Pagination.PreviousIcon />
+                </Link>
+              )}
             </Pagination.Item>
             <Pagination.Item className="shrink-0">
-              <Pagination.Next
-                aria-label="Nākamā lapa"
-                className={navClassCompact}
-                isDisabled={currentPage >= totalPages || isChangingPage}
-                onPress={() => void handlePageChange(currentPage + 1)}
-              >
-                <Pagination.NextIcon />
-              </Pagination.Next>
+              {nextPage === null ? (
+                <span
+                  role="link"
+                  aria-disabled="true"
+                  aria-label="Nākamā lapa"
+                  data-slot="pagination-next"
+                  className={`${navClassCompact} pagination__link pagination__link--nav`}
+                >
+                  <Pagination.NextIcon />
+                </span>
+              ) : (
+                <Link
+                  prefetch={false}
+                  href={paginationHref(pathname, searchParams, nextPage, limit)}
+                  aria-label="Nākamā lapa"
+                  data-slot="pagination-next"
+                  className={`${navClassCompact} pagination__link pagination__link--nav`}
+                >
+                  <Pagination.NextIcon />
+                </Link>
+              )}
             </Pagination.Item>
           </Pagination.Content>
         </Pagination>
@@ -131,14 +128,27 @@ export default function PaginationControl({
       >
         <Pagination.Content className="flex min-h-0 min-w-0 max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain py-0 [scrollbar-width:thin]">
           <Pagination.Item className="shrink-0">
-            <Pagination.Previous
-              aria-label="Iepriekšējā lapa"
-              className={navClass}
-              isDisabled={currentPage <= 1 || isChangingPage}
-              onPress={() => void handlePageChange(currentPage - 1)}
-            >
-              <Pagination.PreviousIcon />
-            </Pagination.Previous>
+            {previousPage === null ? (
+              <span
+                role="link"
+                aria-disabled="true"
+                aria-label="Iepriekšējā lapa"
+                data-slot="pagination-previous"
+                className={`${navClass} pagination__link pagination__link--nav`}
+              >
+                <Pagination.PreviousIcon />
+              </span>
+            ) : (
+              <Link
+                prefetch={false}
+                href={paginationHref(pathname, searchParams, previousPage, limit)}
+                aria-label="Iepriekšējā lapa"
+                data-slot="pagination-previous"
+                className={`${navClass} pagination__link pagination__link--nav`}
+              >
+                <Pagination.PreviousIcon />
+              </Link>
+            )}
           </Pagination.Item>
 
           {pageTokens.map((token, idx) => (
@@ -149,29 +159,44 @@ export default function PaginationControl({
               {token === "ellipsis" ? (
                 <Pagination.Ellipsis className="text-zinc-500" />
               ) : (
-                <Pagination.Link
-                  isActive={token === currentPage}
-                  isDisabled={isChangingPage}
-                  className={
+                <Link
+                  prefetch={false}
+                  href={paginationHref(pathname, searchParams, token, limit)}
+                  aria-current={token === currentPage ? "page" : undefined}
+                  data-active={token === currentPage ? "true" : undefined}
+                  data-slot="pagination-link"
+                  className={`${
                     token === currentPage ? pageActiveClass : pageIdleClass
-                  }
-                  onPress={() => void handlePageChange(token)}
+                  } pagination__link`}
                 >
                   {token}
-                </Pagination.Link>
+                </Link>
               )}
             </Pagination.Item>
           ))}
 
           <Pagination.Item className="shrink-0">
-            <Pagination.Next
-              aria-label="Nākamā lapa"
-              className={navClass}
-              isDisabled={currentPage >= totalPages || isChangingPage}
-              onPress={() => void handlePageChange(currentPage + 1)}
-            >
-              <Pagination.NextIcon />
-            </Pagination.Next>
+            {nextPage === null ? (
+              <span
+                role="link"
+                aria-disabled="true"
+                aria-label="Nākamā lapa"
+                data-slot="pagination-next"
+                className={`${navClass} pagination__link pagination__link--nav`}
+              >
+                <Pagination.NextIcon />
+              </span>
+            ) : (
+              <Link
+                prefetch={false}
+                href={paginationHref(pathname, searchParams, nextPage, limit)}
+                aria-label="Nākamā lapa"
+                data-slot="pagination-next"
+                className={`${navClass} pagination__link pagination__link--nav`}
+              >
+                <Pagination.NextIcon />
+              </Link>
+            )}
           </Pagination.Item>
         </Pagination.Content>
       </Pagination>
