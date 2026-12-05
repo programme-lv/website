@@ -2,6 +2,7 @@ import { getExec } from "@/lib/exec/get";
 import { isAdmin } from "@/lib/dal";
 import Layout from "@/components/layout";
 import SubmInfoHeader from "./header";
+import TestingSystem from "./testing-system";
 import CodeBlock from "@/components/code-block";
 import "katex/dist/katex.min.css";
 import TestResultTable from "@/components/test-result-table";
@@ -110,6 +111,7 @@ export default async function Page({
 								<CodeBlock content={execData.subm_comp.out + execData.subm_comp.err || ""}/>
 							</div>
 						)}
+						<TestingSystem info={execData.sys_info} />
 					</>
 				)}
 			</div>
