@@ -10,7 +10,8 @@
 - `getTaskById` returns the backend's `404` as a normal error response and throws
   on other failures. Pages call `notFound()` for the first, so a wrong link shows
   "Lapa nav atrasta" with status 404, and an outage shows `app/error.tsx`.
-  `getSubmission` returns null in the same case.
+  `getSubmission` returns null in the same case. That page still has status 200,
+  because `loading.tsx` has already started the response.
 - `app/sitemap.ts` lists tasks and changelog entries on request; the backend is not
   available during the build. `app/robots.ts` points to it. Cloudflare adds its own
   text above ours in the public `robots.txt`.
