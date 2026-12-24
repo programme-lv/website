@@ -1,16 +1,13 @@
-FROM node:22-alpine AS deps
+FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
 
-FROM node:22-alpine AS builder
-WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_API_HOST
 ENV NEXT_PUBLIC_API_HOST=$NEXT_PUBLIC_API_HOST
 
-COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN yarn build
 
