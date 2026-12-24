@@ -20,6 +20,7 @@ export default function CodeBlock({ content }: { content: string }) {
                 style={{
                     // backgroundColor: "rgba(212, 212, 216, 0.4)",
                     whiteSpace: "pre-wrap",
+                    overflowWrap: "anywhere",
                 }}
             >
                 {content}
