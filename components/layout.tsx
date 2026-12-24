@@ -3,14 +3,14 @@
 import { cn } from "./cn";
 import Link from "next/link";
 import React, { useContext, useState } from "react";
-import { IconInbox, IconListCheck, IconMenu2, IconTerminal2 } from "@tabler/icons-react";
+import { IconInbox, IconListCheck, IconMenu2, IconTerminal2, IconUsers } from "@tabler/icons-react";
 
 import { AuthContext } from "@/app/providers";
 import Button from "@/components/ui/button";
 import Footer from "@/components/footer";
 import User from "./navbar-user";
 
-type NavKey = "tasks" | "submissions" | "admin" | "about" | "help" | "changelog";
+type NavKey = "tasks" | "submissions" | "classes" | "admin" | "about" | "help" | "changelog";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -20,9 +20,10 @@ interface LayoutProps {
   readingWidth?: boolean;
 }
 
-const navItems: { key: NavKey; href: string; label: string; icon: React.ElementType; adminOnly?: boolean }[] = [
+const navItems: { key: NavKey; href: string; label: string; icon: React.ElementType; adminOnly?: boolean; teacherOnly?: boolean }[] = [
   { key: "tasks", href: "/tasks", label: "Uzdevumi", icon: IconListCheck },
   { key: "submissions", href: "/submissions", label: "Iesūtījumi", icon: IconInbox },
+  { key: "classes", href: "/classes", label: "Klases", icon: IconUsers, teacherOnly: true },
   { key: "admin", href: "/admin", label: "Admin", icon: IconTerminal2, adminOnly: true },
 ];
 
@@ -125,7 +126,11 @@ const Layout: React.FC<LayoutProps> = ({ children, active, wide = false, backgro
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user } = useContext(AuthContext);
   const userIsAdmin = user?.username === "admin";
-  const items = navItems.filter((item) => !item.adminOnly || userIsAdmin);
+  const items = navItems.filter(
+    (item) =>
+      (!item.adminOnly || userIsAdmin) &&
+      (!item.teacherOnly || user?.is_teacher === true),
+  );
 
   return (
     <>

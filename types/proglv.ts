@@ -13,6 +13,7 @@ type User = {
   lastname: string | null;
   email_verified?: boolean;
   hide_task_tags?: boolean;
+  is_teacher?: boolean;
 };
 
 export type { ProgrammingLanguage, User };
