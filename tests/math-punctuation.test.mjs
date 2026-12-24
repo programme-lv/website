@@ -37,6 +37,11 @@ test("opening parentheses and trailing punctuation share a wrapper", () => {
   assert.equal(wrapper.children[2].value, ").");
 });
 
+test("a long formula can still break to fit a phone screen", () => {
+  const tree = renderer.runSync(renderer.parse("Before ($2+12+17=3+7+21=2+7+22$), after."));
+  assert.deepEqual(tree.children[0].children[1].properties.className, ["katex"]);
+});
+
 test("math without adjacent punctuation and display math are not wrapped", () => {
   const inline = renderer.runSync(renderer.parse("Before $X$ after."));
   assert.deepEqual(inline.children[0].children[1].properties.className, ["katex"]);

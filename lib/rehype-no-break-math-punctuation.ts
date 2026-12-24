@@ -4,6 +4,23 @@ import { SKIP, visit } from "unist-util-visit";
 const OPENING_PAREN = /\((\s*)$/;
 const TRAILING_PUNCTUATION = /^(?:\s*[)\].,;:!?])+/;
 
+// About 200 px, which fits next to a list marker on a 320 px screen.
+const MAX_UNBROKEN_LENGTH = 16;
+
+/** Characters drawn on screen, without the MathML copy for screen readers. */
+function visibleLength(node: Element): number {
+  let length = 0;
+  visit(node, (child) => {
+    if (isElement(child) && classNameList(child.properties?.className).includes("katex-mathml")) {
+      return SKIP;
+    }
+    if (child.type === "text") {
+      length += child.value.replace(/[\s\u200b]/g, "").length;
+    }
+  });
+  return length;
+}
+
 function classNameList(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value.map(String);
@@ -26,7 +43,8 @@ function isInlineKatex(node: Element, parent: Parent | undefined): boolean {
 /**
  * Browsers may break between inline math and adjacent punctuation, leaving
  * an opening parenthesis before the formula or punctuation after it stranded.
- * Wrap the formula and its punctuation so they travel together.
+ * Wrap the formula and its punctuation so they travel together. Long formulas
+ * are left alone: they have to wrap, or they would be wider than a phone screen.
  */
 export function rehypeNoBreakMathPunctuation() {
   return (tree: Root) => {
@@ -39,7 +57,7 @@ export function rehypeNoBreakMathPunctuation() {
       const next = parent.children[index + 1];
       const opening = prev?.type === "text" ? prev.value.match(OPENING_PAREN) : null;
       const trailing = next?.type === "text" ? next.value.match(TRAILING_PUNCTUATION) : null;
-      if (opening == null && trailing == null) {
+      if ((opening == null && trailing == null) || visibleLength(node) > MAX_UNBROKEN_LENGTH) {
         return;
       }
 
