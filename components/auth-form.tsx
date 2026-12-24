@@ -8,6 +8,7 @@ import GenericButton from "./generic-button";
 import AuthField from "./auth-field";
 import { IconEye, IconEyeOff, IconLogin2, IconUserPlus } from "@tabler/icons-react";
 import { TextLink } from "@/components/ui/text-link";
+import { safeRedirect } from "@/lib/safe-redirect";
 import { validateRegistrationUsername } from "@/lib/username";
 import Link from "next/link";
 
@@ -33,7 +34,7 @@ export default function AuthForm({
   onSwitchToForgotPassword,
 }: AuthFormProps) {
   const searchParams = useSearchParams();
-  const redirectParam = redirect ?? searchParams.get("redirect");
+  const redirectParam = safeRedirect(redirect ?? searchParams.get("redirect"));
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
@@ -128,7 +129,7 @@ export default function AuthForm({
         <Suspense>
           <GoToLoginOrRegister
             type={type}
-            redirect={redirectParam ?? undefined}
+            redirect={redirectParam}
             onSwitchToLogin={onSwitchToLogin}
             onSwitchToRegister={onSwitchToRegister}
           />
@@ -281,7 +282,7 @@ function GoToLoginOrRegister({
   onSwitchToRegister?: () => void;
 }) {
   const searchParams = useSearchParams();
-  const redirectParam = redirect ?? searchParams.get("redirect");
+  const redirectParam = safeRedirect(redirect ?? searchParams.get("redirect"));
 
   const loginHref = redirectParam
     ? `/login?redirect=${encodeURIComponent(redirectParam)}`

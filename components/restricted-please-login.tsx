@@ -9,6 +9,6 @@ export default function RestrictedPleaseLogin() {
 
     return <div className="container mx-auto py-2">
         Jums nav piekļuves pie šīs lapas. <br />
-        <TextLink href={`/login?redirect=${pathname}`}>Pieslēgties</TextLink>
+        <TextLink href={`/login?redirect=${encodeURIComponent(pathname)}`}>Pieslēgties</TextLink>
     </div>
 }

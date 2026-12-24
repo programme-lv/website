@@ -5,7 +5,6 @@ import React, {
   useCallback,
   useContext,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -34,6 +33,7 @@ import {
   taskListSearchHref,
   taskMatchesFilters,
   sourcesFromFilterTree,
+  topicOptions,
 } from "./origin-filter";
 
 type TaskListProps = {
@@ -60,6 +60,10 @@ export function TaskList(props: TaskListProps) {
   );
 }
 
+function currentSearch() {
+  return parseTaskListSearchParams(new URLSearchParams(window.location.search));
+}
+
 function TaskListFromUrl(props: TaskListProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -67,10 +71,6 @@ function TaskListFromUrl(props: TaskListProps) {
     () => parseTaskListSearchParams(searchParams),
     [searchParams],
   );
-  const filtersRef = useRef(filters);
-  const queryRef = useRef(query);
-  filtersRef.current = filters;
-  queryRef.current = query;
 
   const replaceSearch = useCallback(
     (nextFilters: TaskFilterSelection, nextQuery: string) => {
@@ -83,16 +83,14 @@ function TaskListFromUrl(props: TaskListProps) {
     [pathname],
   );
 
+  // The address holds the current values, so these callbacks stay stable and
+  // the debounced search does not restart when a filter changes.
   const onFiltersChange = useCallback(
-    (next: TaskFilterSelection) => {
-      replaceSearch(next, queryRef.current);
-    },
+    (next: TaskFilterSelection) => replaceSearch(next, currentSearch().query),
     [replaceSearch],
   );
   const onQueryChange = useCallback(
-    (next: string) => {
-      replaceSearch(filtersRef.current, next);
-    },
+    (next: string) => replaceSearch(currentSearch().filters, next),
     [replaceSearch],
   );
   const onClearFilters = useCallback(() => {
@@ -175,6 +173,9 @@ function TaskListView({
     [tasks, filters, query, sources],
   );
 
+  const hideTopics = authContext.user?.hide_task_tags === true;
+  const topics = useMemo(() => (hideTopics ? [] : topicOptions(tasks)), [hideTopics, tasks]);
+
   const handleClear = useCallback(() => {
     setSearchResetKey((key) => key + 1);
     onClearFilters?.();
@@ -186,7 +187,7 @@ function TaskListView({
 
   if (hydrated && listTasksQuery.error) {
     return (
-      <Alert message="Failed to load tasks" type="error" onClose={() => null} />
+      <Alert message="Neizdevās ielādēt uzdevumus." type="error" onClose={() => null} />
     );
   }
 
@@ -209,7 +210,7 @@ function TaskListView({
           {visibleTasks.length === 0 ? (
             <p className="px-1 text-sm text-gray-500">Nav uzdevumu</p>
           ) : (
-            <TaskCardGrid tasks={visibleTasks} userMaxScores={userMaxScores} hideTaskTags={authContext.user?.hide_task_tags === true} />
+            <TaskCardGrid tasks={visibleTasks} userMaxScores={userMaxScores} hideTaskTags={hideTopics} />
           )}
         </div>
         <aside className="hidden w-[17.5rem] shrink-0 lg:block" aria-label="Filtri">
@@ -219,6 +220,7 @@ function TaskListView({
               value={filters}
               onChange={onFiltersChange ?? (() => {})}
               sources={sources}
+              topics={topics}
               searchResetKey={searchResetKey}
               initialQuery={query}
               queryActive={query.trim() !== ""}
@@ -251,6 +253,7 @@ function TaskListView({
                   value={filters}
                   onChange={onFiltersChange ?? (() => {})}
                   sources={sources}
+                  topics={topics}
                   searchResetKey={searchResetKey}
                   initialQuery={query}
                   queryActive={query.trim() !== ""}

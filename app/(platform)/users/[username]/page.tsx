@@ -32,7 +32,7 @@ export default function UserPage({
         <div className="m-3 flex flex-col gap-3">
           {isOwner && user && <AccountCard user={user} />}
           <div className="bg-white p-3 rounded-small border-small border-divider">
-            <p>Loading...</p>
+            <p>Ielādē...</p>
           </div>
         </div>
       </Layout>

@@ -3,7 +3,7 @@ import { API_HOST } from "@/lib/config";
 import type { ClassInvite, ClassSummary } from "@/types/class";
 
 async function send<T = unknown>(
-  method: "POST" | "PATCH" | "DELETE",
+  method: "GET" | "POST" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
 ): Promise<ApiResponse<T>> {
@@ -16,6 +16,7 @@ async function send<T = unknown>(
   return response.json();
 }
 
+export const listOwnClasses = () => send<ClassSummary[]>("GET", "/classes");
 export const createClass = (name: string) =>
   send<ClassSummary>("POST", "/classes", { name });
 export const renameClass = (id: number, name: string) =>

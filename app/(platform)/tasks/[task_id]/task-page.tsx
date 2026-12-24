@@ -268,9 +268,10 @@ function MdView({
 													<p className="my-0.5 mb-1.5 select-none text-small text-default-700">
 														Piezīme:
 													</p>
-													<p className="text-left text-sm">
-														{example.md_note}
-													</p>
+													<div
+														className="text-left text-sm"
+														dangerouslySetInnerHTML={{ __html: renderMd(example.md_note, statement_images) }}
+													/>
 												</div>
 											</div>
 										)}

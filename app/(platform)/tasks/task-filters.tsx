@@ -15,14 +15,15 @@ import {
   emptyTaskFilters,
   taskFiltersAreActive,
   type TaskFilterSelection,
-  type YearNode,
+  type TopicOption,
 } from "./origin-filter";
+import { DIFFICULTIES, DIFFICULTY_LEVELS } from "@/lib/task/difficulty";
 import { TaskFilterSource } from "@/types/task";
 
 export { emptyTaskFilters, taskFiltersAreActive };
 export type { TaskFilterSelection };
 
-const ALL_YEARS_KEY = "all";
+const ALL_KEY = "all";
 
 function uzdevumiLabel(count: number): string {
   const mod100 = count % 100;
@@ -38,6 +39,8 @@ type TaskFiltersProps = {
   value: TaskFilterSelection;
   onChange: (next: TaskFilterSelection) => void;
   sources: TaskFilterSource[];
+  /** Empty when the user has chosen not to see topics. */
+  topics: TopicOption[];
   searchResetKey: number;
   initialQuery: string;
   queryActive: boolean;
@@ -51,6 +54,7 @@ export function TaskFilters({
   value,
   onChange,
   sources,
+  topics,
   searchResetKey,
   initialQuery,
   queryActive,
@@ -63,14 +67,16 @@ export function TaskFilters({
   const selectedOrigin = origins.find((item) => item.id === value.originId);
   const selectedYear = selectedOrigin?.years.find((item) => item.id === value.yearId);
   const selectedStage = selectedYear?.stages.find((item) => item.id === value.stageId);
-  const canClear = searchActive || queryActive || value.originId != null;
+  const canClear = searchActive || queryActive || taskFiltersAreActive(value);
 
   const selectOrigin = (originId: string) => {
-    onChange(
-      value.originId === originId
-        ? emptyTaskFilters
-        : { ...value, originId, yearId: null, stageId: null, ageGroupId: null },
-    );
+    onChange({
+      ...value,
+      originId: value.originId === originId ? null : originId,
+      yearId: null,
+      stageId: null,
+      ageGroupId: null,
+    });
   };
 
   const selectYear = (yearId: string | null) => {
@@ -131,6 +137,23 @@ export function TaskFilters({
       </div>
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-y-contain">
+        <FilterField title="Grūtība">
+          <DifficultyToggles
+            selected={value.levels}
+            onChange={(levels) => onChange({ ...value, levels })}
+          />
+        </FilterField>
+        {topics.length > 0 && (
+          <FilterField title="Temats">
+            <FilterSelect
+              ariaLabel="Temats"
+              allLabel="Visi temati"
+              options={topics}
+              selectedId={value.topicId}
+              onSelect={(topicId) => onChange({ ...value, topicId })}
+            />
+          </FilterField>
+        )}
         <FilterSection title="Avots">
         {origins.map((item) => (
           <FilterOption
@@ -147,9 +170,11 @@ export function TaskFilters({
 
       {selectedOrigin && selectedOrigin.years.length > 0 && (
         <FilterField title="Gads">
-          <YearSelect
-            years={selectedOrigin.years}
-            selectedYearId={value.yearId}
+          <FilterSelect
+            ariaLabel="Gads"
+            allLabel="Visi gadi"
+            options={selectedOrigin.years}
+            selectedId={value.yearId}
             onSelect={selectYear}
           />
         </FilterField>
@@ -212,7 +237,7 @@ function TaskSearchField({
   return (
     <TextField
       name="task-search"
-      placeholder="Nosaukums, apraksts"
+      placeholder="Nosaukums vai temats"
       value={query}
       aria-label="Meklēt uzdevumus"
       onChange={(next) => {
@@ -228,27 +253,63 @@ function TaskSearchField({
   );
 }
 
-function YearSelect({
-  years,
-  selectedYearId,
+function DifficultyToggles({
+  selected,
+  onChange,
+}: {
+  selected: number[];
+  onChange: (levels: number[]) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-1.5 px-2 py-0.5" role="group" aria-label="Grūtība">
+      {DIFFICULTY_LEVELS.map((level) => {
+        const pressed = selected.includes(level);
+        return (
+          <button
+            key={level}
+            type="button"
+            aria-pressed={pressed}
+            onClick={() =>
+              onChange(pressed ? selected.filter((other) => other !== level) : [...selected, level])
+            }
+            className={cn(
+              "min-h-8 rounded-full px-2.5 text-xs lg:min-h-6",
+              selected.length === 0 || pressed
+                ? DIFFICULTIES[level].className
+                : "bg-zinc-100 text-default-700",
+              pressed && "outline-2 outline-current",
+            )}
+          >
+            {DIFFICULTIES[level].label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function FilterSelect({
+  ariaLabel,
+  allLabel,
+  options,
+  selectedId,
   onSelect,
 }: {
-  years: YearNode[];
-  selectedYearId: string | null;
-  onSelect: (yearId: string | null) => void;
+  ariaLabel: string;
+  allLabel: string;
+  options: { id: string; label: string; count: number }[];
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
 }) {
   return (
     <Select
+      aria-label={ariaLabel}
       className="w-full"
       variant="secondary"
-      selectedKey={selectedYearId ?? ALL_YEARS_KEY}
-      onSelectionChange={(key) => {
-        if (key == null || key === ALL_YEARS_KEY) {
-          onSelect(null);
-          return;
-        }
-        onSelect(String(key));
-      }}
+      selectedKey={selectedId ?? ALL_KEY}
+      onSelectionChange={(key) =>
+        onSelect(key == null || key === ALL_KEY ? null : String(key))
+      }
     >
       <Select.Trigger
         className="h-8 min-h-8 w-full justify-between gap-2 rounded-sm px-3 text-sm font-normal"
@@ -258,10 +319,10 @@ function YearSelect({
       </Select.Trigger>
       <Select.Popover className="overflow-hidden rounded-sm">
         <ListBox className="max-h-72 overflow-y-auto rounded-sm">
-          <ListBox.Item id={ALL_YEARS_KEY} textValue="Visi gadi">
-            Visi gadi
+          <ListBox.Item id={ALL_KEY} textValue={allLabel}>
+            {allLabel}
           </ListBox.Item>
-          {years.map((item) => (
+          {options.map((item) => (
             <ListBox.Item key={item.id} id={item.id} textValue={item.label}>
               {item.label}
             </ListBox.Item>

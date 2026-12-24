@@ -28,6 +28,7 @@ After changing the parser:
 
 Browsers may break the line between inline math and adjacent punctuation, leaving `(` at the end of a line or a period alone on the next line.
 `lib/rehype-no-break-math-punctuation.ts` wraps inline math with an adjacent opening parenthesis or trailing punctuation (`)`, `]`, `.`, `,`, `;`, `:`, `!`, `?`), including optional whitespace, in a `<span style="white-space: nowrap">`.
+Formulas with more than 16 visible characters are not wrapped this way, because they have to break at their own operators to fit a phone screen. KaTeX does not break after commas; use `\allowbreak` in long lists.
 It runs after `rehype-katex` in both pipelines (`lib/render-md.ts` for statements and `components/markdown-renderer.tsx` for React-rendered sections), and skips display math wrapped in `katex-display`.
 The visitor must keep returning `SKIP`, otherwise the newly created wrapper is visited again and the math gets wrapped repeatedly.
 

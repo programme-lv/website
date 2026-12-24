@@ -10,6 +10,7 @@ access rules and score rules are in the backend's `docs/classes.md`.
 | `/classes/[id]` | its teacher | pupil x task table, invite and assign dialogs, edit mode |
 | `/classes/[id]` | its pupils | assigned tasks with own results, leave button |
 | `/join/[code]` | anyone | what the teacher will see, sign-in, name, join button |
+| `/tasks/[id]` | teacher | **Uzdot klasei** (`assign-to-class.tsx`): own classes, those that already have the task are marked |
 | `/tasks` | pupils | strip with unsolved assigned tasks (`components/assigned-tasks.tsx`) |
 | `/admin` | admin | marks teacher accounts |
 

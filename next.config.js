@@ -2,9 +2,10 @@
 const nextConfig = {
   // reactStrictMode: false,
   output: 'standalone',
-  // Changelog entries are read from disk at request time, so the standalone
-  // image needs them copied explicitly.
+  // These files are read from disk at request time, so the standalone image
+  // needs them copied explicitly.
   outputFileTracingIncludes: {
+    '/sitemap.xml': ['./content/changelog/*.md'],
     '/changelog': ['./content/changelog/*.md'],
     '/changelog/[slug]': ['./content/changelog/*.md'],
   },

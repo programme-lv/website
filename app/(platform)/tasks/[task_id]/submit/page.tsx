@@ -4,7 +4,7 @@ import Layout from "@/components/layout";
 import { getTaskById } from "@/lib/task/tasks";
 import { Toaster } from "react-hot-toast";
 import { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import TaskEditor from "../task-editor";
 
@@ -31,9 +31,7 @@ export default async function TaskSubmitPage({
 	const response = await getTaskById(task_id);
 	const task = response.data;
 
-	if (!task) {
-		return <div>{JSON.stringify(response)}</div>;
-	}
+	if (!task) notFound();
 	if (task.short_task_id !== task_id) {
 		permanentRedirect(`/tasks/${task.short_task_id}/submit`);
 	}
