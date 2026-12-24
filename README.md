@@ -61,7 +61,7 @@ yarn test     # Run dependency-free node:test checks
 yarn knip     # Find unused files, exports, and dependencies
 ```
 
-Pull requests run `yarn build`. Docker image publish on `v*` tags runs it again inside the image. See `docs/production-build.md`.
+Pull requests run `yarn build` once, inside the Docker image that a later `v*` tag releases. See `docs/production-build.md`.
 
 ## Repository layout
 
