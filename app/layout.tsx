@@ -33,6 +33,13 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.ico",
   },
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    locale: "lv_LV",
+    description: siteConfig.description,
+    images: [{ url: "/og-logo.png", width: 600, height: 600 }],
+  },
 };
 
 export const viewport: Viewport = {
@@ -52,7 +59,7 @@ export default async function RootLayout({
   const user = res.data;
 
   return (
-    <html suppressHydrationWarning lang="en" className={`${ubuntu.variable} ${ubuntuSans.variable}`} style={{ backgroundColor: "var(--bg-color)", fontFamily: "var(--font-ubuntu-sans), var(--font-ubuntu), sans-serif", fontSize: "1.1rem" }}>
+    <html suppressHydrationWarning lang="lv" className={`${ubuntu.variable} ${ubuntuSans.variable}`} style={{ backgroundColor: "var(--bg-color)", fontFamily: "var(--font-ubuntu-sans), var(--font-ubuntu), sans-serif", fontSize: "1.1rem" }}>
       <head>
       </head>
       

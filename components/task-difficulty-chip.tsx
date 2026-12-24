@@ -1,12 +1,6 @@
 import { Chip } from "@heroui/react";
 
-const difficultyConfig: Record<1 | 2 | 3 | 4 | 5, { label: string; className: string }> = {
-  1: { label: "vienkāršs", className: "bg-green-100 text-green-800" },
-  2: { label: "iesildošs", className: "bg-sky-100 text-sky-800" },
-  3: { label: "viltīgs", className: "bg-violet-100 text-violet-800" },
-  4: { label: "sarežģīts", className: "bg-yellow-100 text-yellow-800" },
-  5: { label: "ezoterisks", className: "bg-red-100 text-red-800" },
-};
+import { DIFFICULTIES } from "@/lib/task/difficulty";
 
 type TaskDifficultyChipProps = {
   descriptionId?: string;
@@ -19,7 +13,7 @@ export default function TaskDifficultyChip({
   difficulty_rating,
   size = "sm",
 }: TaskDifficultyChipProps) {
-  const config = difficultyConfig[difficulty_rating];
+  const config = DIFFICULTIES[difficulty_rating];
   if (!config) return null;
 
   const description = `${config.label} (${difficulty_rating}/5)`;

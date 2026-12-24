@@ -22,7 +22,8 @@ export const getTaskById = async (
     }
   });
 
-  if (!response.ok) {
+  // A missing task is an ordinary answer; the caller shows a "not found" page.
+  if (!response.ok && response.status !== 404) {
     throw new Error(`Error fetching task with ID: ${taskId}`);
   }
 

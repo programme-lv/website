@@ -10,6 +10,7 @@ import AuthModal from "@/components/auth-modal";
 import Button from "@/components/ui/button";
 import { Task } from "@/types/task";
 
+import AssignToClass from "./assign-to-class";
 import SubmitModal from "./submit-modal";
 import TaskSubmissionsLink from "./task-submissions-link";
 
@@ -115,6 +116,7 @@ export default function TaskMeta({ task }: { task: Task }) {
 					{user && (
 						<TaskSubmissionsLink taskId={task.short_task_id} username={user.username} />
 					)}
+					{user?.is_teacher && <AssignToClass taskId={task.short_task_id} />}
 				</div>
 			</div>
 			<AuthModal

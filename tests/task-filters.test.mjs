@@ -5,13 +5,13 @@ import test from "node:test";
 // The Next.js bundler resolves extensionless TypeScript imports.
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier.endsWith("/lib/task/origin-compact")) {
+    if (/\/lib\/task\/(origin-compact|difficulty)$/.test(specifier)) {
       return nextResolve(`${specifier}.ts`, context);
     }
     return nextResolve(specifier, context);
   },
 });
-const { parseTaskListSearchParams, taskListSearchHref, taskMatchesFilters, sourcesFromFilterTree, decorateOriginTree } = await import("../app/(platform)/tasks/origin-filter.ts");
+const { emptyTaskFilters, topicOptions, parseTaskListSearchParams, taskListSearchHref, taskMatchesFilters, sourcesFromFilterTree, decorateOriginTree } = await import("../app/(platform)/tasks/origin-filter.ts");
 
 const sources = [
   { id: "LIO", kind: "olympiad", count: 1, years: [] },
@@ -41,7 +41,7 @@ test("older responses fall back to olympiads and origin_olympiad", () => {
   const fallback = sourcesFromFilterTree(undefined, [{ id: "LIO", count: 1, years: [] }, { id: "other", count: 1, years: [] }]);
   assert.deepEqual(fallback.map((s) => s.kind), ["olympiad", "other"]);
   assert.equal(sourcesFromFilterTree([], fallback).length, 0);
-  assert.equal(taskMatchesFilters({ ...task, source_id: undefined, origin_olympiad: "LIO" }, { originId: "LIO", yearId: null, stageId: null, ageGroupId: null }, "", fallback), true);
+  assert.equal(taskMatchesFilters({ ...task, source_id: undefined, origin_olympiad: "LIO" }, { ...emptyTaskFilters, originId: "LIO" }, "", fallback), true);
   assert.equal(decorateOriginTree(sources)[1].fullName, "Pirmā programmēšanas skola");
 });
 
@@ -51,7 +51,7 @@ test("appearances match a complete tuple without duplicating tasks", () => {
     { olympiad: "BOI", year: "2027", stage: "national", divisions: ["senior"] },
     { olympiad: "LIO", year: "2027", stage: "school", divisions: ["junior"] },
   ] };
-  const selection = { originId: "LIO", yearId: "2027", stageId: "school", ageGroupId: "junior" };
+  const selection = { ...emptyTaskFilters, originId: "LIO", yearId: "2027", stageId: "school", ageGroupId: "junior" };
   assert.equal([reused].filter(t => taskMatchesFilters(t, selection, "", sources)).length, 1);
   assert.equal(taskMatchesFilters(reused, { ...selection, yearId: "2020", stageId: "national", ageGroupId: "senior" }, "", sources), true);
   assert.equal(taskMatchesFilters(reused, { ...selection, stageId: "national" }, "", sources), false);
@@ -59,4 +59,34 @@ test("appearances match a complete tuple without duplicating tasks", () => {
   assert.equal(taskMatchesFilters(reused, { ...selection, originId: "BOI" }, "", sources), false);
   assert.equal(taskMatchesFilters({ ...reused, appearances: undefined }, selection, "", sources), false);
   assert.equal(taskMatchesFilters({ ...reused, appearances: [] }, { ...selection, yearId: "2020", stageId: "national", ageGroupId: "senior" }, "", sources), true);
+});
+
+test("difficulty and topic filters combine and round-trip", () => {
+  const { filters, query } = parseTaskListSearchParams(new URLSearchParams("level=2,1,9&topic=loops&origin=PPS"));
+  assert.deepEqual(filters.levels, [1, 2]);
+  assert.equal(taskListSearchHref("/tasks", filters, query), "/tasks?level=1,2&topic=loops&origin=PPS");
+  const loops = { ...task, highlighted_tags: [{ id: "loops", label: "cikli" }] };
+  assert.equal(taskMatchesFilters(loops, filters, "", sources), true);
+  assert.equal(taskMatchesFilters({ ...loops, difficulty_rating: 3 }, filters, "", sources), false);
+  assert.equal(taskMatchesFilters(task, filters, "", sources), false);
+});
+
+test("search ignores diacritics and finds topics", () => {
+  const luize = { ...task, full_name: "Mona Luīze", highlighted_tags: [{ id: "dynamic-programming", label: "dinamiskā programmēšana", abbreviation: "DP" }] };
+  for (const query of ["luize", "LUĪZE", " mona ", "dinamiska", "dp"]) {
+    assert.equal(taskMatchesFilters(luize, emptyTaskFilters, query), true, query);
+  }
+  assert.equal(taskMatchesFilters(luize, emptyTaskFilters, "piena"), false);
+  assert.equal(taskMatchesFilters({ ...task, full_name: "Ķēde", origin_note: "LIO" }, emptyTaskFilters, "kedeLIO"), false);
+});
+
+test("topic options are counted and sorted in Latvian", () => {
+  const tag = (id, label) => ({ id, label });
+  const options = topicOptions([
+    { ...task, highlighted_tags: [tag("grids", "režģi"), tag("sets", "kopas")] },
+    { ...task, highlighted_tags: [tag("sets", "kopas")] },
+    { ...task, highlighted_tags: [tag("numbers", "ķēdes")] },
+    task,
+  ]);
+  assert.deepEqual(options.map((o) => [o.label, o.count]), [["kopas", 2], ["ķēdes", 1], ["režģi", 1]]);
 });

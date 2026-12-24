@@ -39,7 +39,7 @@ export default async function SubmissionListServerComponent(props: {
     );
   } catch (error: unknown) {
     console.error("Error fetching submissions:", error);
-    return <div>Error fetching submissions</div>;
+    return <div>Neizdevās ielādēt iesūtījumus.</div>;
   }
 
   const { total, offset: paginationOffset, limit: pageLimit } =

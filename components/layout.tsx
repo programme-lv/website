@@ -14,7 +14,7 @@ type NavKey = "tasks" | "submissions" | "classes" | "admin" | "about" | "help" |
 
 interface LayoutProps {
   children: React.ReactNode;
-  active: NavKey;
+  active?: NavKey;
   wide?: boolean;
   background?: "white";
   readingWidth?: boolean;
@@ -81,7 +81,7 @@ function Header({
   onMobileMenuOpen,
   readingWidth,
 }: {
-  active: NavKey;
+  active?: NavKey;
   items: typeof navItems;
   onMobileMenuOpen: () => void;
   readingWidth?: boolean;

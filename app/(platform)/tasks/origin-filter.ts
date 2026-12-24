@@ -1,4 +1,5 @@
 import type { TaskFilterOlympiad, TaskFilterSource, TaskPreview } from "../../../types/task";
+import { DIFFICULTY_LEVELS } from "../../../lib/task/difficulty";
 import {
   normalizeOriginYear,
   PPS_SOURCE_NAME,
@@ -6,6 +7,9 @@ import {
 } from "../../../lib/task/origin-compact";
 
 export type TaskFilterSelection = {
+  /** Difficulty levels to show; empty means all. */
+  levels: number[];
+  topicId: string | null;
   originId: string | null;
   yearId: string | null;
   stageId: string | null;
@@ -13,6 +17,8 @@ export type TaskFilterSelection = {
 };
 
 export const emptyTaskFilters: TaskFilterSelection = {
+  levels: [],
+  topicId: null,
   originId: null,
   yearId: null,
   stageId: null,
@@ -21,6 +27,8 @@ export const emptyTaskFilters: TaskFilterSelection = {
 
 export const TASK_LIST_SEARCH_KEYS = {
   query: "q",
+  levels: "level",
+  topic: "topic",
   origin: "origin",
   year: "year",
   stage: "stage",
@@ -53,6 +61,11 @@ function readSearchParam(input: SearchParamInput, key: string): string | null {
   return firstSearchParam(input[key]);
 }
 
+function parseLevels(value: string | null): number[] {
+  const levels = (value ?? "").split(",").map(Number);
+  return DIFFICULTY_LEVELS.filter((level) => levels.includes(level));
+}
+
 export function parseTaskListSearchParams(input: SearchParamInput): {
   filters: TaskFilterSelection;
   query: string;
@@ -61,6 +74,8 @@ export function parseTaskListSearchParams(input: SearchParamInput): {
   return {
     query: readSearchParam(input, TASK_LIST_SEARCH_KEYS.query) ?? "",
     filters: {
+      levels: parseLevels(readSearchParam(input, TASK_LIST_SEARCH_KEYS.levels)),
+      topicId: readSearchParam(input, TASK_LIST_SEARCH_KEYS.topic),
       originId,
       yearId: originId ? readSearchParam(input, TASK_LIST_SEARCH_KEYS.year) : null,
       stageId: originId ? readSearchParam(input, TASK_LIST_SEARCH_KEYS.stage) : null,
@@ -79,6 +94,12 @@ export function taskListSearchHref(
   if (trimmedQuery !== "") {
     params.set(TASK_LIST_SEARCH_KEYS.query, trimmedQuery);
   }
+  if (filters.levels.length > 0) {
+    params.set(TASK_LIST_SEARCH_KEYS.levels, [...filters.levels].sort().join(","));
+  }
+  if (filters.topicId) {
+    params.set(TASK_LIST_SEARCH_KEYS.topic, filters.topicId);
+  }
   if (filters.originId) {
     params.set(TASK_LIST_SEARCH_KEYS.origin, filters.originId);
     if (filters.yearId) {
@@ -91,12 +112,31 @@ export function taskListSearchHref(
       params.set(TASK_LIST_SEARCH_KEYS.age, filters.ageGroupId);
     }
   }
-  const qs = params.toString();
+  // A plain comma keeps shared links readable: ?level=1,2
+  const qs = params.toString().replaceAll("%2C", ",");
   return qs === "" ? pathname : `${pathname}?${qs}`;
 }
 
 export function taskFiltersAreActive(value: TaskFilterSelection): boolean {
-  return value.originId != null;
+  return value.levels.length > 0 || value.topicId != null || value.originId != null;
+}
+
+export type TopicOption = { id: string; label: string; count: number };
+
+/** Topics that at least one task has, in Latvian alphabetical order. */
+export function topicOptions(tasks: TaskPreview[]): TopicOption[] {
+  const topics = new Map<string, TopicOption>();
+  for (const tag of tasks.flatMap((task) => task.highlighted_tags ?? [])) {
+    const topic = topics.get(tag.id) ?? { id: tag.id, label: tag.label, count: 0 };
+    topics.set(tag.id, { ...topic, count: topic.count + 1 });
+  }
+  const collator = new Intl.Collator("lv");
+  return [...topics.values()].sort((a, b) => collator.compare(a.label, b.label));
+}
+
+/** Lowercase without diacritics, so that "luize" finds "Luīze". */
+function searchable(text: string): string {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
 const SOURCE_NAMES: Record<string, string> = {
@@ -227,7 +267,13 @@ export function taskMatchesFilters(
   ))) {
     return false;
   }
-  const needle = query.trim().toLowerCase();
+  if (filters.levels.length > 0 && !filters.levels.includes(task.difficulty_rating)) {
+    return false;
+  }
+  if (filters.topicId && !task.highlighted_tags?.some((tag) => tag.id === filters.topicId)) {
+    return false;
+  }
+  const needle = searchable(query.trim());
   if (needle === "") {
     return true;
   }
@@ -235,9 +281,9 @@ export function taskMatchesFilters(
     task.full_name,
     task.origin_note,
     task.origin_note_short,
+    ...(task.highlighted_tags ?? []).flatMap((tag) => [tag.label, tag.abbreviation, tag.english_label]),
   ]
     .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-  return haystack.includes(needle);
+    .join("\n");
+  return searchable(haystack).includes(needle);
 }

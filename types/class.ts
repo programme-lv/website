@@ -19,6 +19,7 @@ export type ClassSummary = {
   join_code: string;
   member_count: number;
   task_count: number;
+  task_ids: string[];
 };
 
 export type ClassMember = {
