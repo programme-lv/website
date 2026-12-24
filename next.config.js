@@ -2,6 +2,12 @@
 const nextConfig = {
   // reactStrictMode: false,
   output: 'standalone',
+  // Changelog entries are read from disk at request time, so the standalone
+  // image needs them copied explicitly.
+  outputFileTracingIncludes: {
+    '/changelog': ['./content/changelog/*.md'],
+    '/changelog/[slug]': ['./content/changelog/*.md'],
+  },
   async headers() {
     // Dev assets default to max-age=14400, which lets browsers and the
     // Cloudflare edge serve stale JS/CSS after the dev server restarts
