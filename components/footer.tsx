@@ -21,6 +21,9 @@ export default function Footer({ readingWidth = false }: { readingWidth?: boolea
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-sm text-default-600">
         <p>© {new Date().getFullYear()} programme.lv</p>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <TextLink href="/changelog">
+            Jaunumi
+          </TextLink>
           <TextLink href="/about">
             Par mums
           </TextLink>
