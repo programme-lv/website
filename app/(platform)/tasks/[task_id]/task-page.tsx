@@ -228,10 +228,12 @@ function MdView({
 						</span>
 						.
 					</div>
-					<div
-						className={statementProseClass}
-						dangerouslySetInnerHTML={{ __html: sections.scoring }}
-					/>
+					{sections.scoring && (
+						<div
+							className={`mt-4 ${statementProseClass}`}
+							dangerouslySetInnerHTML={{ __html: sections.scoring }}
+						/>
+					)}
 				</div>
 			)}
 
