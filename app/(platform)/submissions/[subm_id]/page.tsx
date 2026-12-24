@@ -9,7 +9,7 @@ import TestResultTable from "@/components/test-result-table";
 import ShikiCodeBlock from "@/components/ro-shiki-code";
 import { getSubmission } from "@/lib/fetch-subm";
 import { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 export async function generateMetadata({
 	params,
@@ -20,7 +20,7 @@ export async function generateMetadata({
 	try {
 		const subm = await getSubmission(subm_id);
 		return {
-			title: `Iesūtījums #${subm.id}`,
+			title: `Iesūtījums #${subm?.id ?? subm_id}`,
 		};
 	} catch {
 		return {
@@ -37,8 +37,8 @@ export default async function Page({
 	const { subm_id } = await params;
 
 	const submData = await getSubmission(subm_id);
-	if (!submData || !submData.curr_eval)
-		return <>Error: submission data is empty.</>;
+	if (!submData) notFound();
+	if (!submData.curr_eval) throw new Error("submission has no evaluation");
 
 	if (subm_id !== submData.id) {
 		redirect(`/submissions/${submData.id}`);
