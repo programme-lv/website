@@ -24,6 +24,8 @@ After changing the parser:
 2. Confirm `{width=24em}` is not visible as text.
 3. Confirm the image's computed width is `24em`.
 
+The alt text becomes the caption. For an image without a caption, leave it empty.
+
 ## Punctuation around inline math
 
 Browsers may break the line between inline math and adjacent punctuation, leaving `(` at the end of a line or a period alone on the next line.
@@ -39,7 +41,7 @@ Verify with a statement containing `($1 \leq K \leq 99$).`: slowly narrow the te
 Interactive tasks store each example as a single trace (`examples[].trace` on the task API) instead of an input/output pair.
 `app/(platform)/tasks/[task_id]/interaction-trace.tsx` splits it into messages on lines that contain exactly `---` and renders alternating blocks: the first block comes from the judging system, the second from the solver, and so on.
 A leading `---` makes the solver speak first, and messages may span multiple lines.
-The per-example note (`examples[].md_note`) is markdown and can contain KaTeX.
+The per-example note (`examples[].md_note`) is markdown and can contain KaTeX and statement images.
 
 ## KaTeX version constraint
 

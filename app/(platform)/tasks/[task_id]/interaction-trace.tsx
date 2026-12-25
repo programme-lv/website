@@ -1,7 +1,7 @@
 import { IconInfoCircle, IconRobot, IconUserCode } from "@tabler/icons-react";
 
-import MarkdownRenderer from "@/components/markdown-renderer";
-import { Example } from "@/types/task";
+import renderMd from "@/lib/render-md";
+import { Example, StatementImage } from "@/types/task";
 
 import TraceMessage from "./trace-message";
 
@@ -35,9 +35,11 @@ function SideLabel({ side }: { side: Side }) {
 
 export default function InteractionTrace({
 	example,
+	images,
 	bordered = true,
 }: {
 	example: Example;
+	images?: StatementImage[];
 	bordered?: boolean;
 }) {
 	const messages = parseTrace(example.trace ?? "");
@@ -69,7 +71,7 @@ export default function InteractionTrace({
 							/>
 							Piezīme
 						</p>
-						<MarkdownRenderer content={example.md_note} />
+						<div dangerouslySetInnerHTML={{ __html: renderMd(example.md_note, images) }} />
 					</div>
 				)}
 			</div>
