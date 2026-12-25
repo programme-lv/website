@@ -27,7 +27,7 @@ export default function User() {
     const [isAuthOpen, setIsAuthOpen] = useState(false);
 
     return (
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
             {!user && (
                 <>
                     <Button

@@ -8,6 +8,7 @@ import { IconInbox, IconListCheck, IconMenu2, IconTerminal2, IconUsers } from "@
 import { AuthContext } from "@/app/providers";
 import Button from "@/components/ui/button";
 import Footer from "@/components/footer";
+import NavbarNotifications from "./navbar-notifications";
 import User from "./navbar-user";
 
 type NavKey = "tasks" | "submissions" | "classes" | "admin" | "about" | "help" | "changelog";
@@ -114,7 +115,8 @@ function Header({
             </Link>
           ))}
         </nav>
-        <div className="ml-auto shrink-0">
+        <div className="ml-auto flex min-w-0 items-center gap-1">
+          <NavbarNotifications />
           <User />
         </div>
       </div>
