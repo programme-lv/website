@@ -6,6 +6,10 @@ the signed-in user. The rules for creating them are in the backend's
 
 - The bell is hidden until the user has a notification, because most never get
   one. Read ones stay for 30 days, so the bell then disappears again.
+- Everything judged again on one day is one notification
+  (`lib/notification-groups.ts`), so rejudging many submissions cannot flood the
+  bell. It lists up to five tasks. A task with one changed submission shows the
+  old and new score; one with several shows how many.
 - Opening the list marks everything in it as read. The new items stay
   highlighted until the list is opened again.
 - The browser loads the list with React Query under the user's UUID. It is
