@@ -11,11 +11,20 @@ import { cn } from "@/components/cn";
 import { TextLink } from "@/components/ui/text-link";
 import { formatDate } from "@/lib/datetime";
 import { formatScoreChange } from "@/lib/format-score";
+import { groupNotifications } from "@/lib/notification-groups";
 import {
   listNotifications,
   markNotificationsRead,
   type Notification,
 } from "@/lib/notifications";
+
+const MAX_TASKS = 5;
+
+const pluralRules = new Intl.PluralRules("lv");
+const submissionCount = (n: number) =>
+  `${n} ${pluralRules.select(n) === "one" ? "iesūtījums" : "iesūtījumi"}`;
+
+const rowClass = "flex items-baseline justify-between gap-3 px-4 py-1.5 text-sm text-default-900 hover:bg-gray-100";
 
 /** The bell. Most users never get a notification, so it is hidden until they do. */
 export default function NavbarNotifications() {
@@ -30,22 +39,25 @@ export default function NavbarNotifications() {
   });
   const [isOpen, setIsOpen] = useState(false);
   // Opening the list marks it as read, but the new ones stay highlighted.
-  const [highlighted, setHighlighted] = useState<number[]>([]);
+  const [highlighted, setHighlighted] = useState<string[]>([]);
 
   if (items.length === 0) return null;
 
-  const unread = items.filter((item) => item.unread);
+  const groups = groupNotifications(items, formatDate);
+  const unread = groups.filter((group) => group.unread);
+  const lastId = items[0].id;
+  const close = () => setIsOpen(false);
 
   const handleOpenChange = async (open: boolean) => {
     setIsOpen(open);
     if (!open) return;
-    setHighlighted(unread.map((item) => item.id));
+    setHighlighted(unread.map((group) => group.day));
     if (unread.length === 0) return;
     try {
-      await markNotificationsRead(unread[0].id);
+      await markNotificationsRead(lastId);
       queryClient.setQueryData<Notification[]>(queryKey, (current) =>
         current?.map((item) =>
-          item.id <= unread[0].id ? { ...item, unread: false } : item,
+          item.id <= lastId ? { ...item, unread: false } : item,
         ),
       );
     } catch {
@@ -81,26 +93,41 @@ export default function NavbarNotifications() {
             Paziņojumi
           </Popover.Heading>
           <ul className="max-h-[60vh] divide-y divide-divider overflow-y-auto border-y border-divider">
-            {items.map((item) => (
-              <li key={item.id}>
-                <Link
-                  className={cn(
-                    "block px-4 py-2.5 hover:bg-gray-100",
-                    highlighted.includes(item.id) && "bg-blue-50",
-                  )}
-                  href={`/submissions/${item.subm_id}`}
-                  onClick={() => setIsOpen(false)}
-                >
-                  <span className="flex items-baseline justify-between gap-3 text-sm text-default-900">
-                    <span className="min-w-0 font-medium">{item.task_name}</span>
+            {groups.map((group) => (
+              <li
+                key={group.day}
+                className={cn("py-1.5", highlighted.includes(group.day) && "bg-blue-50")}
+              >
+                <p className="px-4 py-1 text-xs text-default-600">
+                  {group.count === 1
+                    ? "Iesūtījums atkārtoti novērtēts"
+                    : "Iesūtījumi atkārtoti novērtēti"}{" "}
+                  {group.day}
+                </p>
+                {group.tasks.slice(0, MAX_TASKS).map(({ task_id, task_name, items: changes }) => (
+                  <Link
+                    key={task_id}
+                    className={rowClass}
+                    href={
+                      changes.length === 1
+                        ? `/submissions/${changes[0].subm_id}`
+                        : `/submissions?mine=1&task_id=${encodeURIComponent(task_id)}`
+                    }
+                    onClick={close}
+                  >
+                    <span className="min-w-0 font-medium">{task_name}</span>
                     <span className="shrink-0 tabular-nums">
-                      {formatScoreChange(item.old_score, item.new_score)}
+                      {changes.length === 1
+                        ? formatScoreChange(changes[0].old_score, changes[0].new_score)
+                        : submissionCount(changes.length)}
                     </span>
-                  </span>
-                  <span className="block text-xs text-default-600">
-                    Iesūtījums atkārtoti novērtēts {formatDate(item.created_at)}
-                  </span>
-                </Link>
+                  </Link>
+                ))}
+                {group.tasks.length > MAX_TASKS && (
+                  <Link className={rowClass} href="/submissions?mine=1" onClick={close}>
+                    vēl {group.tasks.length - MAX_TASKS}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
