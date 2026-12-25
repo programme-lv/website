@@ -8,6 +8,7 @@ import { cn } from "./cn";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import { cssLength, remarkPandocImageAttrs } from "@/lib/pandoc-image-attrs";
+import { CODE_BLOCK_CLASS } from "@/lib/render-md";
 import { rehypeNoBreakMathPunctuation } from "@/lib/rehype-no-break-math-punctuation";
 import 'katex/dist/katex.min.css' // `rehype-katex` does not import the CSS for you
 
@@ -61,16 +62,16 @@ function renderTableFromJson(spec: TableJsonSpec) {
 }
 
 export default function MarkdownRenderer({ content }: { content: string }) {
-    console.log(content);
     const components: Components = {
         pre: ({node, children, ...props }) => {
+            // A json block may be a table, which must not sit inside <pre>.
             if (
-                React.isValidElement<{ node?: { tagName?: string } }>(children) &&
-                children.props.node?.tagName === "code"
+                React.isValidElement<{ className?: string }>(children) &&
+                children.props.className?.includes("language-json")
             ) {
                 return <>{children}</>;
             }
-            return <pre {...props}>{children}</pre>;
+            return <pre className={CODE_BLOCK_CLASS} {...props}>{children}</pre>;
         },
         code({ node, className, children, ...props }) {
             const match = /language-(\w+)/.exec(className || "");
@@ -91,7 +92,7 @@ export default function MarkdownRenderer({ content }: { content: string }) {
             }
 
             return (
-                <code className={cn(className, "bg-white")} {...props}>
+                <code className={className} {...props}>
                     {children}
                 </code>
             );

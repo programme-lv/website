@@ -14,6 +14,8 @@ import { StatementImage } from "@/types/task";
 import { cssLength, isUnitlessNumber, remarkPandocImageAttrs, styleHasDimension } from "./pandoc-image-attrs";
 import { rehypeNoBreakMathPunctuation } from "./rehype-no-break-math-punctuation";
 
+export const CODE_BLOCK_CLASS = "mb-2 w-fit max-w-full overflow-x-auto rounded bg-gray-100 px-2 py-1";
+
 function applyDeclaredImageSize(node: Element) {
   let style = typeof node.properties.style === "string" ? node.properties.style : "";
 
@@ -67,8 +69,13 @@ function rehypeAddClasses() {
         case "li":
           node.properties.className = ["mb-1"];
           break;
+        case "pre":
+          node.properties.className = [CODE_BLOCK_CLASS];
+          break;
         case "code":
-          node.properties.className = ["bg-gray-100", "p-1", "rounded"];
+          if (parent?.tagName !== "pre") {
+            node.properties.className = ["bg-gray-100", "p-1", "rounded"];
+          }
           break;
         case "table":
           // Create a wrapper div with overflow-x-auto
@@ -128,6 +135,7 @@ function rehypeAddClasses() {
           // node.properties.loading = "lazy";
           // Wrap the image in a figure and add a caption
           if (parent && parent.children) {
+            const caption = String(node.properties.alt || "");
             const figure: Element = {
               type: "element",
               tagName: "figure",
@@ -141,14 +149,14 @@ function rehypeAddClasses() {
                   properties: node.properties,
                   children: [],
                 },
-                {
-                  type: "element",
-                  tagName: "figcaption",
-                  properties: { className: ["text-sm", "text-center", "mt-2"] },
-                  children: [
-                    { type: "text", value: String(node.properties.alt || "") },
-                  ],
-                },
+                ...(caption
+                  ? [{
+                      type: "element" as const,
+                      tagName: "figcaption",
+                      properties: { className: ["text-sm", "text-center", "mt-2"] },
+                      children: [{ type: "text" as const, value: caption }],
+                    }]
+                  : []),
               ],
             };
 

@@ -250,6 +250,7 @@ function MdView({
 								<InteractionTrace
 									key={i}
 									example={example}
+									images={statement_images}
 									bordered={examples.length > 1}
 								/>
 							) : (
