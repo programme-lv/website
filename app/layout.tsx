@@ -3,6 +3,7 @@ import { Metadata, Viewport } from "next";
 import clsx from "clsx";
 import { siteConfig } from "@/config/site";
 import { Providers } from "./providers";
+import LogoIcon from "@/components/logo-icon";
 import whoami from "@/lib/user/whoami";
 import { Ubuntu, Ubuntu_Sans } from "next/font/google";
 
@@ -67,6 +68,7 @@ export default async function RootLayout({
         )}
       >
         <Providers
+          logo={<LogoIcon />}
           propsUser={user}
           themeProps={{
             attribute: "class",

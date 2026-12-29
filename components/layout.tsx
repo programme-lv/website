@@ -5,10 +5,9 @@ import Link from "next/link";
 import React, { useContext, useState } from "react";
 import { IconInbox, IconListCheck, IconMenu2, IconTerminal2, IconUsers } from "@tabler/icons-react";
 
-import { AuthContext } from "@/app/providers";
+import { AuthContext, LogoContext } from "@/app/providers";
 import Button from "@/components/ui/button";
 import Footer from "@/components/footer";
-import LogoIcon from "@/components/logo-icon";
 import { siteConfig } from "@/config/site";
 import NavbarNotifications from "./navbar-notifications";
 import User from "./navbar-user";
@@ -89,6 +88,8 @@ function Header({
   onMobileMenuOpen: () => void;
   readingWidth?: boolean;
 }) {
+  const logo = useContext(LogoContext);
+
   return (
     <header className="border-b-small border-divider bg-white print:hidden">
       <div className={cn(pageInner, readingWidth && "max-w-[calc(75ch+2rem)]")}>
@@ -105,7 +106,7 @@ function Header({
           className="-ml-2 hidden h-full shrink-0 items-center px-2 md:flex"
           href="/tasks"
         >
-          <LogoIcon />
+          {logo}
         </Link>
         <nav className="hidden h-12 min-w-0 flex-1 items-stretch gap-5 md:flex">
           {items.map((item) => (

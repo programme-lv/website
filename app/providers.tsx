@@ -29,15 +29,19 @@ export const AuthContext = createContext<AuthContextType>({
   setUser: () => {},
 });
 
+/** Today's logo. The server draws it, so the browser gets this one drawing and not all of them. */
+export const LogoContext = createContext<ReactNode>(null);
+
 export interface ProvidersProps {
   children: ReactNode;
+  logo: ReactNode;
   themeProps?: ThemeProviderProps;
   propsUser: User | null;
 }
 
 const queryClient = new QueryClient();
 
-export function Providers({ children, themeProps, propsUser }: ProvidersProps) {
+export function Providers({ children, logo, themeProps, propsUser }: ProvidersProps) {
   const [user, setUserState] = useState<User | null>(propsUser);
   const revision = useRef(0);
   const setUser = useCallback<Dispatch<SetStateAction<User | null>>>((next) => {
@@ -73,9 +77,11 @@ export function Providers({ children, themeProps, propsUser }: ProvidersProps) {
       <AuthContext.Provider
         value={{user,setUser}}
       >
-        <NextThemesProvider {...themeProps}>
-          {children}
-        </NextThemesProvider>
+        <LogoContext.Provider value={logo}>
+          <NextThemesProvider {...themeProps}>
+            {children}
+          </NextThemesProvider>
+        </LogoContext.Provider>
       </AuthContext.Provider>
     </QueryClientProvider>
   );

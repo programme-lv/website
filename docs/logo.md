@@ -4,12 +4,23 @@ Three strokes, `[ ]` above a `_`, on a grid of 16 x 16 squares. Every stroke is 
 
 | File | Where it is shown |
 | --- | --- |
-| `components/logo-icon.tsx` | Header from `md` up, without the name, at 24 pixels. The same drawing as in `favicon.ico`. To stay sharp at another size, it needs another drawing. |
+| `components/logo-drawings.json` | Header from `md` up, without the name, at 24 pixels. In winter it is the same drawing as in `favicon.ico`. To stay sharp at another size, it needs other drawings. |
 | `app/favicon.ico` | Browser tab: 16, 20, 24, 32, 48 and 64 pixels. The squares do not fit into the three smallest, so those have drawings of their own. |
 | `app/apple-icon.png` | Home screen of a phone. It has no rounded corners, because phones cut them off themselves. |
 | `public/link-preview.png` | Next to a shared link, unless the page has a [picture of its own](link-previews.md). |
 | `assets/logo.svg` | The name, on the picture for a task link. |
 
+## Through the year
+
+The logo in the header changes by itself, at midnight in Latvia. `lib/logo-day.ts` decides which drawing a date has. Everywhere else the logo stays the everyday one.
+
+- A season only changes the colours of the brackets. Winter has the everyday ones.
+- A special day has a drawing of its own, for that one day. Nothing stays for a whole month.
+- Easter and Programmers' Day are calculated for every year. LIO rounds are not: add their dates to `contests` every autumn, from the [LIO calendar](https://lio.lv/kalend/kalend.htm). If nobody does, only the cup is missing.
+- The root layout renders `components/logo-icon.tsx` on the server, and the header gets it through `LogoContext`. So a page contains one drawing instead of all 18, and the clock of the visitor does not matter. A page that stays open at midnight changes when it is reloaded.
+
+## Changing the files
+
 - Next.js finds the two files in `app/` by their names and adds a hash of their content to the address, so a new icon replaces the old one in browsers at once. Do not list icons in `metadata`, and do not keep a second `favicon.ico` in `public/`.
 - When `link-preview.png` changes, give it a new name in `config/site.ts`. Chat apps remember pictures by their address.
-- The drawings and all other forms of the logo (one colour, for dark backgrounds, seasons, special days) are in the project's `logo/` folder, next to this repository. Its `README.md` has the rules and the build.
+- All drawings, also in one colour and for dark backgrounds, are in the project's `logo/` folder, next to this repository. `src/website.mjs` there writes the files in the table above, so change the drawings there and not here. Its `README.md` has the rules and the build.
