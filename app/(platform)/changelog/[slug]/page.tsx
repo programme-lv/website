@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: entry.title,
       description: entry.summary,
       publishedTime: entry.date,
-      images: [{ url: "/og-logo.png", width: 600, height: 600 }],
+      images: [siteConfig.linkPreview],
     },
   };
 }
