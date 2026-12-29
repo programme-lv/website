@@ -33,8 +33,8 @@ More text, lists and [links](/tasks) are optional.
   and fail in production.
 - WhatsApp and similar apps build previews from the Open Graph tags on the entry
   page. Those tags need absolute URLs, which come from `metadataBase` in
-  `app/layout.tsx`. `public/og-logo.png` has an opaque background because
-  previews may show transparency as black.
+  `app/layout.tsx`. The picture (`linkPreview` in `config/site.ts`) has an opaque
+  background because previews may show transparency as black.
 
 ## Verification
 

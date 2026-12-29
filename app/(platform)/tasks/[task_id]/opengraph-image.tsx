@@ -27,7 +27,7 @@ export default async function TaskLinkPreview({
   const [regular, semiBold, logo] = await Promise.all([
     font("UbuntuSans-Regular.ttf"),
     font("UbuntuSans-SemiBold.ttf"),
-    readFile(path.join(process.cwd(), "public/og-logo.png"), "base64"),
+    readFile(path.join(process.cwd(), "assets/logo.svg"), "base64"),
   ]);
   const difficulty = DIFFICULTIES[task.difficulty_rating];
   const origin = task.source_id === "PPS"
@@ -51,11 +51,7 @@ export default async function TaskLinkPreview({
           borderBottom: "16px solid #0f62fe",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 40, marginLeft: -12 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" height={72} src={`data:image/png;base64,${logo}`} width={72} />
-          Programme.lv
-        </div>
+        <img alt="" height={56} src={`data:image/svg+xml;base64,${logo}`} width={420} />
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           <div style={{ fontSize: name.length > 28 ? 76 : 100, fontWeight: 600, lineHeight: 1.1 }}>
             {name}

@@ -30,15 +30,12 @@ export const metadata: Metadata = {
     template: `%s - ${siteConfig.name}`,
   },
   description: siteConfig.description,
-  icons: {
-    icon: "/favicon.ico",
-  },
   openGraph: {
     type: "website",
     siteName: siteConfig.name,
     locale: "lv_LV",
     description: siteConfig.description,
-    images: [{ url: "/og-logo.png", width: 600, height: 600 }],
+    images: [siteConfig.linkPreview],
   },
 };
 

@@ -4,7 +4,8 @@
   a task link is shared in a chat. Fonts are in `assets/fonts` because the image
   renderer cannot use the website's web fonts. Page-level `openGraph` replaces the
   default from `app/layout.tsx` instead of merging with it, so repeat the site name
-  and locale there.
+  and locale there. A page without a picture of its own also needs
+  `images: [siteConfig.linkPreview]`, the one with the [logo](logo.md).
 - The preview text is the start of the statement. `lib/task/summary.ts` turns
   Markdown and formulas into plain text.
 - `getTaskById` returns the backend's `404` as a normal error response and throws

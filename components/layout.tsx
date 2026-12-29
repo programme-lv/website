@@ -8,6 +8,8 @@ import { IconInbox, IconListCheck, IconMenu2, IconTerminal2, IconUsers } from "@
 import { AuthContext } from "@/app/providers";
 import Button from "@/components/ui/button";
 import Footer from "@/components/footer";
+import LogoIcon from "@/components/logo-icon";
+import { siteConfig } from "@/config/site";
 import NavbarNotifications from "./navbar-notifications";
 import User from "./navbar-user";
 
@@ -98,6 +100,13 @@ function Header({
           variant="ghost"
           onClick={onMobileMenuOpen}
         />
+        <Link
+          aria-label={siteConfig.name}
+          className="flex h-full shrink-0 items-center md:mr-2"
+          href="/tasks"
+        >
+          <LogoIcon size={32} />
+        </Link>
         <nav className="hidden h-12 min-w-0 flex-1 items-stretch gap-5 md:flex">
           {items.map((item) => (
             <Link
