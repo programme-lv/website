@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { TextLink } from "@/components/ui/text-link";
 import { cn } from "@/components/cn";
+import { formatDate } from "@/lib/datetime";
 
 export default function Footer({ readingWidth = false }: { readingWidth?: boolean }) {
   const [email, setEmail] = useState<string | null>(null);
@@ -19,7 +20,7 @@ export default function Footer({ readingWidth = false }: { readingWidth?: boolea
     <footer className="border-t border-divider bg-white print:hidden">
       <div className={cn("mx-auto w-full max-w-(--page-max) px-4", readingWidth && "max-w-[calc(75ch+2rem)]")}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-sm text-default-600">
-        <p>© {new Date().getFullYear()} programme.lv</p>
+        <p>© {formatDate(new Date()).slice(0, 4)} programme.lv</p>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <TextLink href="/changelog">
             Jaunumi
