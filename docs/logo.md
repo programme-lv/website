@@ -4,7 +4,7 @@ Three strokes, `[ ]` above a `_`, on a grid of 16 x 16 squares. Every stroke is 
 
 | File | Where it is shown |
 | --- | --- |
-| `components/logo-icon.tsx` | Header, without the name. At 32 pixels a square is exactly 2 pixels, so the edges are sharp. |
+| `components/logo-icon.tsx` | Header from `md` up, without the name, at 24 pixels. The same drawing as in `favicon.ico`. To stay sharp at another size, it needs another drawing. |
 | `app/favicon.ico` | Browser tab: 16, 20, 24, 32, 48 and 64 pixels. The squares do not fit into the three smallest, so those have drawings of their own. |
 | `app/apple-icon.png` | Home screen of a phone. It has no rounded corners, because phones cut them off themselves. |
 | `public/link-preview.png` | Next to a shared link, unless the page has a [picture of its own](link-previews.md). |

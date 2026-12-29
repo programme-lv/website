@@ -102,10 +102,10 @@ function Header({
         />
         <Link
           aria-label={siteConfig.name}
-          className="flex h-full shrink-0 items-center md:mr-2"
+          className="-ml-2 hidden h-full shrink-0 items-center px-2 md:flex"
           href="/tasks"
         >
-          <LogoIcon size={32} />
+          <LogoIcon />
         </Link>
         <nav className="hidden h-12 min-w-0 flex-1 items-stretch gap-5 md:flex">
           {items.map((item) => (
