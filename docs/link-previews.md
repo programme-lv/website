@@ -14,8 +14,8 @@
   `getSubmission` returns null in the same case. That page still has status 200,
   because `loading.tsx` has already started the response.
 - `app/sitemap.ts` lists tasks and changelog entries on request; the backend is not
-  available during the build. `app/robots.ts` points to it. Cloudflare adds its own
-  text above ours in the public `robots.txt`.
+  available during the build. `app/robots.ts` points to it. Cloudflare can add its
+  own rules above ours in the public `robots.txt`; see [llms.txt](llms-txt.md).
 - Pass every address taken from the query string through `safeRedirect`
   (`lib/safe-redirect.ts`) before navigating to it.
 
