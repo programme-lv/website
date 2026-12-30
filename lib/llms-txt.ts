@@ -1,5 +1,5 @@
 import type { TaskFilterTree, TaskPreview } from "@/types/task";
-import { commonTopics, taskCount } from "../app/(platform)/tasks/list-page";
+import { BEGINNER_PATH, commonTopics, taskCount } from "../app/(platform)/tasks/list-page";
 import {
   decorateOriginTree,
   emptyTaskFilters,
@@ -65,8 +65,8 @@ Vietne noder skolēniem, kuri sāk programmēt vai gatavojas informātikas olimp
 ## Kur sākt
 
 ${[
-    link("Vienkāršie un iesildošie uzdevumi", filtered({ levels: [1, 2] }), `${taskCount(atLevel(1) + atLevel(2))} iesācējiem (1. un 2. grūtības pakāpe)`),
-    link("PPS uzdevumi", filtered({ originId: "PPS" }), `${taskCount(ppsCount)} pirmajiem soļiem programmēšanā, sagatavoti kopā ar Pirmās programmēšanas skolas skolotājiem`),
+    link("Vienkāršie un iesildošie uzdevumi", BEGINNER_PATH, `${taskCount(atLevel(1) + atLevel(2))} iesācējiem (1. un 2. grūtības pakāpe)`),
+    link("Pirmās programmēšanas skolas (PPS) uzdevumi", filtered({ originId: "PPS" }), `${taskCount(ppsCount)} pirmajiem soļiem programmēšanā, sagatavoti kopā ar PPS skolotājiem`),
     link("Uzdevumu saraksts", "/tasks", "visi uzdevumi, kurus var meklēt un atlasīt pēc grūtības, temata un avota"),
   ].join("\n")}
 

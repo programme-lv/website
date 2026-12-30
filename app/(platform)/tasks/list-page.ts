@@ -31,18 +31,28 @@ const ALL_TASKS: TaskListPage = {
     "Īsi uzdevumi iesācējiem un Latvijas informātikas olimpiādes (LIO) uzdevumi ar automātisku pārbaudi.",
 };
 
+/** The two easiest levels. */
+export const BEGINNER_PATH = "/tasks?level=1,2";
+
 /**
- * What a search result says about the task list. An olympiad round, PPS or a
- * topic is a page of its own; other combinations of filters count as `/tasks`.
+ * What a search result says about the task list. The two easiest levels, an
+ * olympiad round, PPS or a topic is a page of its own; other combinations of
+ * filters count as `/tasks`.
  */
 export function describeTaskList(filters: TaskFilterSelection, query: string, tasks: TaskPreview[]): TaskListPage {
   const { originId, yearId, stageId, ageGroupId, topicId, levels } = filters;
   const count = tasks.filter((task) => taskMatchesFilters(task, filters, "")).length;
-  if (query.trim() !== "" || levels.length > 0 || ageGroupId || (originId && topicId) || count === 0) {
-    return ALL_TASKS;
-  }
-
   const path = taskListSearchHref("/tasks", filters, "");
+  if (query.trim() !== "" || ageGroupId || count === 0) return ALL_TASKS;
+  if (path === BEGINNER_PATH) {
+    return {
+      path,
+      title: "Programmēšanas uzdevumi iesācējiem",
+      description: `${taskCount(count)} ar zemākajām grūtības pakāpēm un automātisku pārbaudi.`,
+    };
+  }
+  if (levels.length > 0 || (originId && topicId)) return ALL_TASKS;
+
   if (topicId) {
     const label = topicOptions(tasks).find((topic) => topic.id === topicId)?.label ?? topicId;
     return {
@@ -54,8 +64,8 @@ export function describeTaskList(filters: TaskFilterSelection, query: string, ta
   if (originId === "PPS") {
     return {
       path,
-      title: "Programmēšanas uzdevumi iesācējiem",
-      description: `${taskCount(count)} pirmajiem soļiem programmēšanā, sagatavoti kopā ar Pirmās programmēšanas skolas (PPS) skolotājiem.`,
+      title: "Pirmās programmēšanas skolas (PPS) uzdevumi",
+      description: `${taskCount(count)} pirmajiem soļiem programmēšanā, sagatavoti kopā ar PPS skolotājiem.`,
     };
   }
   if (originId === "LIO" && (yearId || !stageId)) {
@@ -81,5 +91,8 @@ export function taskListPaths(filterTree: TaskFilterTree, tasks: TaskPreview[]):
     ]),
     ...commonTopics(tasks).map((topic) => ({ topicId: topic.id })),
   ];
-  return lists.map((list) => taskListSearchHref("/tasks", { ...emptyTaskFilters, ...list }, ""));
+  return [
+    BEGINNER_PATH,
+    ...lists.map((list) => taskListSearchHref("/tasks", { ...emptyTaskFilters, ...list }, "")),
+  ];
 }
