@@ -23,4 +23,4 @@ The logo in the header changes by itself, at midnight in Latvia. `lib/logo-day.t
 
 - Next.js finds the two files in `app/` by their names and adds a hash of their content to the address, so a new icon replaces the old one in browsers at once. Do not list icons in `metadata`, and do not keep a second `favicon.ico` in `public/`.
 - When `link-preview.png` changes, give it a new name in `config/site.ts`. Chat apps remember pictures by their address.
-- All drawings, also in one colour and for dark backgrounds, are in the project's `logo/` folder, next to this repository. `src/website.mjs` there writes the files in the table above, so change the drawings there and not here. Its `README.md` has the rules and the build.
+- The private project docs repository keeps the drawings, animations and design rules in `logo/`. See `logo/README.md` there for the build instructions. Edit the sources there and run `node website.mjs /path/to/website` from `logo/src/` to regenerate the files in the table above.
