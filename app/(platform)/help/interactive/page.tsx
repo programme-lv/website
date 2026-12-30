@@ -4,6 +4,7 @@ import Layout from "@/components/layout";
 
 export const metadata: Metadata = {
 	title: "Interaktīvie uzdevumi",
+	description: "Kā risināt uzdevumus, kuros programma sazinās ar vērtēšanas sistēmu, un kā dažādās valodās sinhronizēt izvadi.",
 };
 
 const flushExamples: [string, string, string?][] = [

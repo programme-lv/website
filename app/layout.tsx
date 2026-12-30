@@ -59,6 +59,7 @@ export default async function RootLayout({
   return (
     <html suppressHydrationWarning lang="lv" className={`${ubuntu.variable} ${ubuntuSans.variable}`} style={{ backgroundColor: "var(--bg-color)", fontFamily: "var(--font-ubuntu-sans), var(--font-ubuntu), sans-serif", fontSize: "1.1rem" }}>
       <head>
+        <link rel="describedby" type="text/plain" href="/llms.txt" />
       </head>
       
       <body

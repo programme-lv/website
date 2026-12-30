@@ -19,12 +19,11 @@ import MarkdownRenderer from "@/components/markdown-renderer";
 import TaskDifficultyChip from "@/components/task-difficulty-chip";
 import { PPS_SOURCE_NAME } from "@/lib/task/origin-compact";
 import { formatAppearance } from "@/lib/task/appearance-format";
+import { INTERACTIVE_NOTE } from "@/lib/task/markdown";
 import LIO_LOGO from "@/public/lio-logo-transparent.png";
 
 import InteractionTrace from "./interaction-trace";
 import TaskMeta, { TaskEditLink } from "./task-meta";
-
-const INTERACTIVE_NOTE = 'Lai garantētu, ka jūsu programmas "vaicājumus" saņem vērtēšanas sistēma, jums ir "jāsinhronizē" (*flush*) izvaddatu plūsma (*stdout*) pēc katra vaicājuma. Vairāk par datu ievadi un izvadi interaktīvajos uzdevumos lasiet [šeit](/help/interactive).';
 
 export default function TaskDetailsPage({ task }: { task: Task }) {
 	return (
