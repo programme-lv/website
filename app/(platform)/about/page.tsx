@@ -1,45 +1,43 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-
 import Layout from "@/components/layout";
 import styles from "./about.module.css";
-import { cn } from "@/components/cn";
 import { TextLink } from "@/components/ui/text-link";
-import renderMd, { MARKDOWN_LINK_CLASS } from "@/lib/render-md";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Par mums",
 };
 
-async function Essay() {
-	const markdown = await readFile(path.join(process.cwd(), "content/about.md"), "utf8");
-
-	return (
-		<article
-			lang="en"
-			className={cn(MARKDOWN_LINK_CLASS, "leading-relaxed [&_h1]:font-medium [&_p]:mb-4")}
-			dangerouslySetInnerHTML={{ __html: renderMd(markdown) }}
-		/>
-	);
-}
-
 function Content() {
 	return (
 		<>
 			<br />
-			<h2 className="text-xl font-medium font-mono">PROGRAMME.LV</h2>
+			<h2 className="text-3xl font-medium font-mono">PROGRAMME.LV</h2>
+			<p className="mt-1 text-xl">Domā tik un tā.</p>
 			<br />
 
 			<p className={styles.p}>
-				Programme.lv ir tiešsaistes sistēma programmēšanas uzdevumu risināšanai.
+				Programme.lv ir programmēšanas uzdevumu arhīvs. Tajā ir gan īsi uzdevumi iesācējiem,
+				gan Latvijas informātikas olimpiādes valsts kārtas uzdevumi.
 				Mūsu mērķis ir sniegt iespēju
 				skolēniem un studentiem risināt kvalitatīvus, interesantus uzdevumus,
 				kā arī atbalstīt augsti godājamos skolotājus un pasniedzējus.
 			</p>
 			<br />
+			<p className={styles.p}>
+				Mākslīgais intelekts tev uzrakstīs risinājumu, ja palūgsi.
+				Taču dators uzvarēja pasaules šaha čempionu jau 1997. gadā, un cilvēki tik un tā spēlē šahu.
+				Sēnes var nopirkt tirgū, bet cilvēki tik un tā iet sēņot.
+			</p>
+			<br />
+			<p className={styles.p}>
+				Ja katru atbildi prasa mākslīgajam intelektam, kļūst grūtāk iztikt bez tā.
+				Tāpēc pamēģini atrisināt <TextLink href="/tasks/tornisdivi">šo 2002. gada olimpiādes uzdevumu</TextLink>.
+				Neviens no 72 valsts kārtas dalībniekiem to neatrisināja.
+			</p>
+			<br />
 			<h3 className={styles.h3}>Mūsu mērķi</h3>
 			<ul className={styles.ul}>
+				<li>Palīdzēt tiem, kas labprāt mācītos, bet nezina ko</li>
 				<li>Samazināt barjeras iesācējiem, spiežot pirmos taustiņus programmēšanā</li>
 				<li>Arhivēt, uzturēt un publicēt olimpiāžu uzdevumus</li>
 				<li>Atbalstīt skolotājus ar rīkiem uzdevumu veidošanai un meklēšanai</li>
@@ -57,19 +55,20 @@ function Content() {
 			<br />
 			<h3 className={styles.h3}>Vēsture</h3>
 			<ol className={styles.ol}>
+				<li>1986. gadā bērnu avīze „Pionieris” solīja, ka dators drīz ienāks dzīvokļos un pildīs daļu skolēnu mājasdarbu, un tā arī notika</li>
 				<li>2001. gadā LIIS (Latvijas Izglītības Informatizācijas Sistēma) ietvaros tapa risinājumu pārbaudes serveris <TextLink href="http://olimps.lio.lv/" target="_blank">olimps.lv</TextLink>!</li>
-				<li>2014. gadā Jānis Gruzis kopā ar nelielu komandu izveidoja <TextLink href="https://clevercode.lv" target="_blank">CleverCode.lv</TextLink> un to aktīvi uzturēja līdz ~2021. gadam</li>
-				<li>2018. gadā programme.lv autors atklāja CleverCode.lv, un patstāvīgi aizrāvās ar programmēšanas uzdevumiem</li>
+				<li>2014. gadā Jānis Gruzis bakalaura darbā rakstīja par skolēniem, kuri „labprāt mācītos, bet nezina ko”, un rudenī kopā ar nelielu komandu izveidoja <TextLink href="https://clevercode.lv" target="_blank">CleverCode.lv</TextLink>, ko aktīvi uzturēja līdz ~2021. gadam</li>
+				<li>2018. gadā programme.lv autors, toreiz skolēns Gulbenē, atklāja CleverCode.lv un patstāvīgi aizrāvās ar programmēšanas uzdevumiem</li>
 				{/* <li>2022. gadā autors Krišjānis Petručeņa, strādājot kā skolotājs, saskārās ar grūtībām atrast uzdevumus, ko uzdot skolēniem</li> */}
-				<li>2022. gadā autors Krišjānis Petručeņa kopā ar Veroniku Lohmanovu, un Raivi Ieviņu sāka veidot programme.lv</li>
-				<li>2025. gadā Krišjānis to prezentēja kā savu kvalifikācijas darbu Latvijas Universitātē, un turpina pie tā strādāt</li>
+				<li>2022. gadā autors Krišjānis Petručeņa kopā ar Veroniku Lohmanovu un Raivi Ieviņu sāka veidot programme.lv</li>
+				<li>2025. gadā Krišjānis to prezentēja kā savu kvalifikācijas darbu Latvijas Universitātē un turpina pie tā strādāt</li>
 			</ol>
 			<br />
 			<h3 className={styles.h3}>Paldies</h3>
 			<ul className={styles.ul}>
 				<li>Jānim Gruzim par CleverCode.lv izveidi un uzturēšanu. Tīmekļa vietne ir bijis milzīgs ieguvums visai Latvijai</li>
 				<li>Raivim Ieviņam, <TextLink href="https://pps.lv" target="_blank">PPS</TextLink> direktoram, un Veronikai Lohmanovai par iedvesmošanu, atbalstu un idejām</li>
-				<li>Mārtiņam Opmanim par aktīvu Latvijas Informātikas olimpiādēs (<TextLink href="https://lio.lv" target="_blank">LIO</TextLink>) organizēšanu un atļauju publicēt uzdevumus</li>
+				<li>Mārtiņam Opmanim par aktīvu Latvijas Informātikas olimpiādes (<TextLink href="https://lio.lv" target="_blank">LIO</TextLink>) organizēšanu un atļauju publicēt uzdevumus</li>
 				<li>Elīzai Bergai par uzdevumu ilustrāciju gleznošanu dzīvīgākai lietotājpieredzei. Tās (gandrīz visas) nav &quot;ģenerētas&quot;</li>
 			</ul>
 			<br />
@@ -98,10 +97,8 @@ function Content() {
 }
 export default function AboutPage() {
 	return (
-		<Layout active="about" background="white" readingWidth>
-			<div className="mx-auto w-full max-w-[75ch] py-4">
-				<Essay />
-				<hr className="mt-10 border-divider" />
+		<Layout active="about">
+			<div className="py-2">
 				<Content />
 			</div>
 		</Layout>

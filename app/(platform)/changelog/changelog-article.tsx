@@ -1,6 +1,9 @@
 import { TextLink } from "@/components/ui/text-link";
 import type { ChangelogEntry } from "@/lib/changelog";
-import renderMd, { MARKDOWN_LINK_CLASS } from "@/lib/render-md";
+import renderMd from "@/lib/render-md";
+
+const proseClass =
+  "[&_a]:text-blue-800 [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-blue-800/30 [&_a:hover]:decoration-blue-800/90";
 
 export default function ChangelogArticle({
   entry,
@@ -20,7 +23,7 @@ export default function ChangelogArticle({
       <Heading className="mb-2 text-xl font-medium leading-tight">
         {linkTitle ? <TextLink href={`/changelog/${entry.slug}`} weight="medium">{entry.title}</TextLink> : entry.title}
       </Heading>
-      <div className={MARKDOWN_LINK_CLASS} dangerouslySetInnerHTML={{ __html: renderMd(entry.body) }} />
+      <div className={proseClass} dangerouslySetInnerHTML={{ __html: renderMd(entry.body) }} />
     </article>
   );
 }

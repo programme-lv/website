@@ -16,10 +16,6 @@ import { rehypeNoBreakMathPunctuation } from "./rehype-no-break-math-punctuation
 
 export const CODE_BLOCK_CLASS = "mb-2 w-fit max-w-full overflow-x-auto rounded bg-gray-100 px-2 py-1";
 
-/** Put on the element around rendered Markdown, so its links look like TextLink. */
-export const MARKDOWN_LINK_CLASS =
-  "[&_a]:text-blue-800 [&_a]:underline [&_a]:underline-offset-2 [&_a]:decoration-blue-800/30 [&_a:hover]:decoration-blue-800/90";
-
 function applyDeclaredImageSize(node: Element) {
   let style = typeof node.properties.style === "string" ? node.properties.style : "";
 
