@@ -5,7 +5,7 @@ import test from "node:test";
 // The Next.js bundler resolves extensionless TypeScript imports.
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (/\/(origin-filter|origin-compact|difficulty)$/.test(specifier)) {
+    if (/\/(origin-filter|origin-compact|appearance-format|difficulty)$/.test(specifier)) {
       return nextResolve(`${specifier}.ts`, context);
     }
     return nextResolve(specifier, context);
@@ -27,15 +27,15 @@ const describe = (search) => {
 test("an olympiad round, PPS and a topic have their own title and address", () => {
   assert.deepEqual(describe("stage=municipal&year=2026&origin=LIO"), {
     path: "/tasks?origin=LIO&year=2026&stage=municipal",
-    title: "LIO 2026 novada kārtas uzdevumi",
+    title: "LIO 2026, novada kārta",
     description: "2 uzdevumi no 2026. gada Latvijas informātikas olimpiādes (LIO) novada kārtas ar automātisku pārbaudi.",
   });
-  assert.equal(describe("origin=LIO&year=2026").title, "LIO 2026 uzdevumi");
+  assert.equal(describe("origin=LIO&year=2026").title, "LIO 2026");
   assert.equal(describe("origin=LIO").title, "LIO uzdevumi");
-  assert.equal(describe("origin=PPS").title, "Pirmās programmēšanas skolas (PPS) uzdevumi");
-  assert.equal(describe("level=2,1").title, "Programmēšanas uzdevumi iesācējiem");
+  assert.equal(describe("origin=PPS").title, "PPS uzdevumi");
+  assert.equal(describe("level=2,1").title, "Uzdevumi iesācējiem");
   assert.equal(describe("level=2,1").path, "/tasks?level=1,2");
-  assert.equal(describe("topic=graphs").title, "Programmēšanas uzdevumi: grafi");
+  assert.equal(describe("topic=graphs").title, "Uzdevumi: grafi");
 });
 
 test("other combinations and empty lists count as the whole list", () => {

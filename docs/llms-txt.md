@@ -40,7 +40,8 @@ Assistants find websites through search. What matters there:
 - Pages are complete in the server's HTML, including filtered task lists. Most AI
   crawlers do not run JavaScript.
 - The title and description of a page are what a search result shows, so every page in
-  the sitemap has its own.
+  the sitemap has its own. Keep titles short, because the browser tab shows them, and
+  put full names such as "programmēšanas uzdevumi" in the description.
 - The two easiest levels, an LIO year or round, PPS and a topic are pages of their own.
   `app/(platform)/tasks/list-page.ts` gives them a title, a description and a canonical
   address, and puts them in the sitemap. Every other combination of filters names
