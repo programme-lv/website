@@ -51,7 +51,7 @@ export default async function TaskLinkPreview({
           borderBottom: "16px solid #0f62fe",
         }}
       >
-        <img alt="" height={56} src={`data:image/svg+xml;base64,${logo}`} width={420} />
+        <img alt="" height={57} src={`data:image/svg+xml;base64,${logo}`} width={396} />
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           <div style={{ fontSize: name.length > 28 ? 76 : 100, fontWeight: 600, lineHeight: 1.1 }}>
             {name}

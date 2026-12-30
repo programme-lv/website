@@ -8,7 +8,7 @@ Three strokes, `[ ]` above a `_`, on a grid of 16 x 16 squares. Every stroke is 
 | `app/favicon.ico` | Browser tab: 16, 20, 24, 32, 48 and 64 pixels. The squares do not fit into the three smallest, so those have drawings of their own. |
 | `app/apple-icon.png` | Home screen of a phone. It has no rounded corners, because phones cut them off themselves. |
 | `public/link-preview.png` | Next to a shared link, unless the page has a [picture of its own](link-previews.md). |
-| `assets/logo.svg` | The name, on the picture for a task link. |
+| `assets/logo.svg` | The name: the title of the About page, and on the picture for a task link. It is 132 x 19 squares, so it is sharp at 264 x 38 or 396 x 57 pixels. |
 
 ## Through the year
 
