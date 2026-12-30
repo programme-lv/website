@@ -1,3 +1,6 @@
+import Image from "next/image";
+
+import logo from "@/assets/logo.svg";
 import Layout from "@/components/layout";
 import styles from "./about.module.css";
 import { TextLink } from "@/components/ui/text-link";
@@ -11,8 +14,8 @@ function Content() {
 	return (
 		<>
 			<br />
-			<h2 className="text-3xl font-medium font-mono">PROGRAMME.LV</h2>
-			<p className="mt-1 text-xl">Domā tik un tā.</p>
+			<h2><Image alt="programme.lv" height={38} priority src={logo} width={264} /></h2>
+			<p className="mt-2 text-xl text-default-600">Domā tik un tā.</p>
 			<br />
 
 			<p className={styles.p}>
@@ -54,15 +57,21 @@ function Content() {
 			</ul>
 			<br />
 			<h3 className={styles.h3}>Vēsture</h3>
-			<ol className={styles.ol}>
-				<li>1986. gadā bērnu avīze „Pionieris” solīja, ka dators drīz ienāks dzīvokļos un pildīs daļu skolēnu mājasdarbu, un tā arī notika</li>
-				<li>2001. gadā LIIS (Latvijas Izglītības Informatizācijas Sistēma) ietvaros tapa risinājumu pārbaudes serveris <TextLink href="http://olimps.lio.lv/" target="_blank">olimps.lv</TextLink>!</li>
-				<li>2014. gadā Jānis Gruzis bakalaura darbā rakstīja par skolēniem, kuri „labprāt mācītos, bet nezina ko”, un rudenī kopā ar nelielu komandu izveidoja <TextLink href="https://clevercode.lv" target="_blank">CleverCode.lv</TextLink>, ko aktīvi uzturēja līdz ~2021. gadam</li>
-				<li>2018. gadā programme.lv autors, toreiz skolēns Gulbenē, atklāja CleverCode.lv un patstāvīgi aizrāvās ar programmēšanas uzdevumiem</li>
-				{/* <li>2022. gadā autors Krišjānis Petručeņa, strādājot kā skolotājs, saskārās ar grūtībām atrast uzdevumus, ko uzdot skolēniem</li> */}
-				<li>2022. gadā autors Krišjānis Petručeņa kopā ar Veroniku Lohmanovu un Raivi Ieviņu sāka veidot programme.lv</li>
-				<li>2025. gadā Krišjānis to prezentēja kā savu kvalifikācijas darbu Latvijas Universitātē un turpina pie tā strādāt</li>
-			</ol>
+			<dl className={styles.years}>
+				<dt>1986</dt>
+				<dd>Bērnu avīze „Pionieris” solīja, ka dators drīz ienāks dzīvokļos un pildīs daļu skolēnu mājasdarbu, un tā arī notika</dd>
+				<dt>2001</dt>
+				<dd>LIIS (Latvijas Izglītības Informatizācijas Sistēma) ietvaros tapa risinājumu pārbaudes serveris <TextLink href="http://olimps.lio.lv/" target="_blank">olimps.lv</TextLink>!</dd>
+				<dt>2014</dt>
+				<dd>Jānis Gruzis bakalaura darbā rakstīja par skolēniem, kuri „labprāt mācītos, bet nezina ko”, un rudenī kopā ar nelielu komandu izveidoja <TextLink href="https://clevercode.lv" target="_blank">CleverCode.lv</TextLink>, ko aktīvi uzturēja līdz ~2021. gadam</dd>
+				<dt>2018</dt>
+				<dd>Programme.lv autors, toreiz skolēns Gulbenē, atklāja CleverCode.lv un patstāvīgi aizrāvās ar programmēšanas uzdevumiem</dd>
+				{/* <dt>2022</dt><dd>Autors Krišjānis Petručeņa, strādājot kā skolotājs, saskārās ar grūtībām atrast uzdevumus, ko uzdot skolēniem</dd> */}
+				<dt>2022</dt>
+				<dd>Autors Krišjānis Petručeņa kopā ar Veroniku Lohmanovu un Raivi Ieviņu sāka veidot programme.lv</dd>
+				<dt>2025</dt>
+				<dd>Krišjānis to prezentēja kā savu kvalifikācijas darbu Latvijas Universitātē un turpina pie tā strādāt</dd>
+			</dl>
 			<br />
 			<h3 className={styles.h3}>Paldies</h3>
 			<ul className={styles.ul}>

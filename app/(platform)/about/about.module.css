@@ -12,10 +12,10 @@
     @apply text-2xl font-semibold mb-4;
 }
 
-.ol {
-    @apply mb-2 list-decimal list-inside space-y-1;
+.years {
+    @apply grid grid-cols-[auto_1fr] gap-x-4 gap-y-1;
 }
 
-.ol > li::marker {
-    @apply font-semibold;
+.years > dt {
+    @apply font-medium tabular-nums;
 }
