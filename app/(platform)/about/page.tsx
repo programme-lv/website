@@ -44,17 +44,8 @@ function Content() {
 				<li>Palīdzēt tiem, kas labprāt mācītos, bet nezina ko</li>
 				<li>Samazināt barjeras iesācējiem, spiežot pirmos taustiņus programmēšanā</li>
 				<li>Arhivēt, uzturēt un publicēt olimpiāžu uzdevumus</li>
-				<li>Atbalstīt skolotājus ar rīkiem uzdevumu veidošanai un meklēšanai</li>
+				<li>Palīdzēt skolotājiem atrast stundai piemērotus uzdevumus un veidot savus</li>
 				<li>Veicināt kopienu, organizējot konkursus un pasākumus</li>
-			</ul>
-			<br />
-			<h3 className={styles.h3}>Iecerētās funkcijas</h3>
-			<ul className={styles.ul}>
-				<li>Atbalsts populārākajām programmēšanas valodām</li>
-				<li>Daļēji pareizu risinājumu atbalsts ar apakšuzdevumiem</li>
-				<li>Rīki savu uzdevumu veidošanai pasniedzējiem</li>
-				<li>Mācību stundas tēmai atbilstošu uzdevumu meklēšana</li>
-				<li>Iebūvēts koda redaktors tepat pārlūkprogrammā</li>
 			</ul>
 			<br />
 			<h3 className={styles.h3}>Vēsture</h3>
@@ -113,4 +104,4 @@ export default function AboutPage() {
 			</div>
 		</Layout>
 	);
-} 
+}
