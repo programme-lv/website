@@ -1,17 +1,34 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import Layout from "@/components/layout";
 import styles from "./about.module.css";
+import { cn } from "@/components/cn";
 import { TextLink } from "@/components/ui/text-link";
+import renderMd, { MARKDOWN_LINK_CLASS } from "@/lib/render-md";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Par mums",
 };
 
+async function Essay() {
+	const markdown = await readFile(path.join(process.cwd(), "content/about.md"), "utf8");
+
+	return (
+		<article
+			lang="en"
+			className={cn(MARKDOWN_LINK_CLASS, "leading-relaxed [&_h1]:font-medium [&_p]:mb-4")}
+			dangerouslySetInnerHTML={{ __html: renderMd(markdown) }}
+		/>
+	);
+}
+
 function Content() {
 	return (
 		<>
 			<br />
-			<h2 className="text-3xl font-medium font-mono">PROGRAMME.LV</h2>
+			<h2 className="text-xl font-medium font-mono">PROGRAMME.LV</h2>
 			<br />
 
 			<p className={styles.p}>
@@ -41,7 +58,7 @@ function Content() {
 			<h3 className={styles.h3}>Vēsture</h3>
 			<ol className={styles.ol}>
 				<li>2001. gadā LIIS (Latvijas Izglītības Informatizācijas Sistēma) ietvaros tapa risinājumu pārbaudes serveris <TextLink href="http://olimps.lio.lv/" target="_blank">olimps.lv</TextLink>!</li>
-				<li>2014. gadā Jānis Gruzis izstrādāja <TextLink href="https://clevercode.lv" target="_blank">CleverCode.lv</TextLink> kā bakalaura darbu un to aktīvi uzturēja līdz ~2021. gadam</li>
+				<li>2014. gadā Jānis Gruzis kopā ar nelielu komandu izveidoja <TextLink href="https://clevercode.lv" target="_blank">CleverCode.lv</TextLink> un to aktīvi uzturēja līdz ~2021. gadam</li>
 				<li>2018. gadā programme.lv autors atklāja CleverCode.lv, un patstāvīgi aizrāvās ar programmēšanas uzdevumiem</li>
 				{/* <li>2022. gadā autors Krišjānis Petručeņa, strādājot kā skolotājs, saskārās ar grūtībām atrast uzdevumus, ko uzdot skolēniem</li> */}
 				<li>2022. gadā autors Krišjānis Petručeņa kopā ar Veroniku Lohmanovu, un Raivi Ieviņu sāka veidot programme.lv</li>
@@ -81,8 +98,10 @@ function Content() {
 }
 export default function AboutPage() {
 	return (
-		<Layout active="about">
-			<div className="py-2">
+		<Layout active="about" background="white" readingWidth>
+			<div className="mx-auto w-full max-w-[75ch] py-4">
+				<Essay />
+				<hr className="mt-10 border-divider" />
 				<Content />
 			</div>
 		</Layout>
