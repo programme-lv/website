@@ -13,8 +13,10 @@
   "Lapa nav atrasta" with status 404, and an outage shows `app/error.tsx`.
   `getSubmission` returns null in the same case. That page still has status 200,
   because `loading.tsx` has already started the response.
-- `app/sitemap.ts` lists tasks and changelog entries on request; the backend is not
-  available during the build. `app/robots.ts` points to it. Cloudflare can add its
+- `app/sitemap.ts` lists tasks, filtered task lists and changelog entries on request;
+  the backend is not available during the build. Next.js copies addresses into the XML
+  as they are, so `&` has to be written as `&amp;`, or search engines reject the file.
+  `app/robots.ts` points to it. Cloudflare can add its
   own rules above ours in the public `robots.txt`; see [llms.txt](llms-txt.md).
 - Pass every address taken from the query string through `safeRedirect`
   (`lib/safe-redirect.ts`) before navigating to it.

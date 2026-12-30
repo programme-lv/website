@@ -25,10 +25,19 @@ const nextConfig = {
   },
   allowedDevOrigins: process.env.DEV_PUBLIC_HOST ? [process.env.DEV_PUBLIC_HOST] : [],
   async rewrites() {
-    return process.env.API_PROXY_TARGET ? [{
-      source: '/api/:path*',
-      destination: `${process.env.API_PROXY_TARGET}/:path*`,
-    }] : []
+    return [
+      // Tasks as Markdown for AI assistants, by address or by request header.
+      { source: '/tasks/:task_id([^/]+)\\.md', destination: '/tasks/:task_id/markdown' },
+      {
+        source: '/tasks/:task_id',
+        has: [{ type: 'header', key: 'accept', value: '.*text/markdown.*' }],
+        destination: '/tasks/:task_id/markdown',
+      },
+      ...(process.env.API_PROXY_TARGET ? [{
+        source: '/api/:path*',
+        destination: `${process.env.API_PROXY_TARGET}/:path*`,
+      }] : []),
+    ]
   },
   async redirects() {
     return [

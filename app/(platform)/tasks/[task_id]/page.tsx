@@ -27,7 +27,10 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical: `/tasks/${task.short_task_id}` },
+    alternates: {
+      canonical: `/tasks/${task.short_task_id}`,
+      types: { "text/markdown": `/tasks/${task.short_task_id}.md` },
+    },
     openGraph: {
       type: "article",
       siteName: siteConfig.name,

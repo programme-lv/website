@@ -1,37 +1,22 @@
 import type { TaskFilterTree, TaskPreview } from "@/types/task";
+import { commonTopics, taskCount } from "../app/(platform)/tasks/list-page";
 import {
   decorateOriginTree,
   emptyTaskFilters,
   sourcesFromFilterTree,
   taskListSearchHref,
-  topicOptions,
   type TaskFilterSelection,
 } from "../app/(platform)/tasks/origin-filter";
+import { formatAppearance } from "./task/appearance-format";
 import { DIFFICULTIES, DIFFICULTY_LEVELS } from "./task/difficulty";
-import { normalizeOriginYear, stageLabel } from "./task/origin-compact";
-
-/** Rarer topics are left out; the task page still shows them. */
-const MIN_TASKS_PER_TOPIC = 5;
-
-const plural = new Intl.PluralRules("lv");
-
-function taskCount(count: number): string {
-  return `${count} ${plural.select(count) === "one" ? "uzdevums" : "uzdevumi"}`;
-}
-
-function roundName(stageId: string): string {
-  return `${stageLabel(stageId).toLowerCase()} kārta`;
-}
 
 /** Every contest that used the task, so that the list agrees with the counts per round. */
 function taskOrigins(task: TaskPreview): string[] {
   if (task.source_id === "PPS") return ["PPS"];
-  return [
-    { olympiad: task.origin_olympiad, year: task.origin_year, stage: task.olymp_stage },
-    ...(task.appearances ?? []),
-  ]
+  const original = { olympiad: task.origin_olympiad ?? "", year: task.origin_year ?? "", stage: task.olymp_stage ?? "" };
+  return [original, ...(task.appearances ?? [])]
     .filter((origin) => origin.olympiad === "LIO" && origin.stage)
-    .map((origin) => `LIO ${normalizeOriginYear(origin.year)}, ${roundName(origin.stage ?? "")}`);
+    .map((origin) => formatAppearance({ ...origin, divisions: [] }));
 }
 
 /**
@@ -63,9 +48,9 @@ export function renderLlmsTxt({
 
   return `# Programme.lv
 
-> Programme.lv ir bezmaksas programmēšanas uzdevumu arhīvs latviešu valodā ar automātisku risinājumu pārbaudi. Tajā ir gan īsi uzdevumi iesācējiem, gan Latvijas informātikas olimpiādes (LIO) uzdevumi.
+> Programme.lv ir programmēšanas uzdevumu arhīvs ar automātisku risinājumu pārbaudi. Tajā ir gan īsi uzdevumi iesācējiem, gan Latvijas informātikas olimpiādes (LIO) uzdevumi.
 
-In English: Programme.lv is a free online judge with programming tasks in Latvian, from short exercises for beginners to tasks from the Latvian Olympiad in Informatics (LIO).
+In English: Programme.lv is an online judge with programming tasks, from short exercises for beginners to tasks from the Latvian Olympiad in Informatics (LIO).
 
 Vietne noder skolēniem, kuri sāk programmēt vai gatavojas informātikas olimpiādei, kā arī studentiem un skolotājiem.
 
@@ -75,6 +60,7 @@ Vietne noder skolēniem, kuri sāk programmēt vai gatavojas informātikas olimp
 - Risinājumu automātiski pārbauda ar testiem. Daudzos uzdevumos punktus var saņemt arī par daļēju risinājumu.
 - Programme.lv nav programmēšanas kurss. Tā ir vieta, kur skolā vai citur apgūto nostiprināt ar uzdevumiem.
 - Uzdevumi paredzēti patstāvīgai risināšanai.
+- Uzdevuma teksts Markdown formātā ir tā paša uzdevuma adresē ar galotni ".md", piemēram, ${siteUrl}/tasks/aplusb.md.
 
 ## Kur sākt
 
@@ -88,7 +74,7 @@ ${[
 
 ${lioYears
     .flatMap((year) => year.stages.map((stage) => link(
-      `LIO ${year.id}, ${roundName(stage.id)}`,
+      formatAppearance({ olympiad: "LIO", year: year.id, stage: stage.id, divisions: [] }),
       filtered({ originId: "LIO", yearId: year.id, stageId: stage.id }),
       taskCount(stage.count),
     )))
@@ -96,8 +82,7 @@ ${lioYears
 
 ## Temati
 
-${topicOptions(tasks)
-    .filter((topic) => topic.count >= MIN_TASKS_PER_TOPIC)
+${commonTopics(tasks)
     .map((topic) => link(topic.label, filtered({ topicId: topic.id }), taskCount(topic.count)))
     .join("\n")}
 

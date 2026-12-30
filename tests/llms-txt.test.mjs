@@ -5,7 +5,7 @@ import test from "node:test";
 // The Next.js bundler resolves extensionless TypeScript imports.
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (/\/(origin-filter|origin-compact|difficulty)$/.test(specifier)) {
+    if (/\/(list-page|origin-filter|origin-compact|appearance-format|difficulty)$/.test(specifier)) {
       return nextResolve(`${specifier}.ts`, context);
     }
     return nextResolve(specifier, context);

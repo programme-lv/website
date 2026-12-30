@@ -4,6 +4,7 @@ import React, {
   Suspense,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -12,6 +13,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Modal, cn } from "@heroui/react";
 import { IconFilter } from "@tabler/icons-react";
 
+import { siteConfig } from "@/config/site";
 import Alert from "@/components/alert";
 import Button from "@/components/ui/button";
 import { listTaskFilters, listTasks } from "@/lib/task/tasks";
@@ -35,6 +37,7 @@ import {
   sourcesFromFilterTree,
   topicOptions,
 } from "./origin-filter";
+import { describeTaskList } from "./list-page";
 
 type TaskListProps = {
   tasks: TaskPreview[];
@@ -71,6 +74,12 @@ function TaskListFromUrl(props: TaskListProps) {
     () => parseTaskListSearchParams(searchParams),
     [searchParams],
   );
+
+  // Changing a filter does not reload the page, so the server's title gets old.
+  const { title } = describeTaskList(filters, query, props.tasks);
+  useEffect(() => {
+    document.title = `${title} - ${siteConfig.name}`;
+  }, [title]);
 
   const replaceSearch = useCallback(
     (nextFilters: TaskFilterSelection, nextQuery: string) => {

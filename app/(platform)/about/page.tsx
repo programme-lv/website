@@ -8,13 +8,14 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Par mums",
+  description: "Programme.lv ir programmēšanas uzdevumu arhīvs skolēniem, studentiem un skolotājiem. Mērķi, vēsture un saziņa.",
 };
 
 function Content() {
 	return (
 		<>
 			<br />
-			<h2><Image alt="programme.lv" height={38} priority src={logo} width={264} /></h2>
+			<h1><Image alt="programme.lv" height={38} priority src={logo} width={264} /></h1>
 			<p className="mt-2 text-xl text-default-600">Domā tik un tā.</p>
 			<br />
 

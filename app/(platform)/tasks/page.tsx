@@ -7,6 +7,7 @@ import { listTaskFilters, listTasks } from "@/lib/task/tasks";
 import AssignedTasks from "@/components/assigned-tasks";
 import Layout from "@/components/layout";
 
+import { describeTaskList } from "./list-page";
 import { TaskList } from "./task-list";
 import { parseTaskListSearchParams } from "./origin-filter";
 import whoami from "@/lib/user/whoami";
@@ -16,15 +17,18 @@ import { listAssignments } from "@/lib/class/server";
 import { formatDate } from "@/lib/datetime";
 import type { Assignment } from "@/types/class";
 
-export const metadata: Metadata = {
-  title: "Uzdevumi",
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function TaskListServerComponent({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const [tasks, params] = await Promise.all([listTasks(), searchParams]);
+  const { filters, query } = parseTaskListSearchParams(params);
+  const { path, title, description } = describeTaskList(filters, query, tasks.data ?? []);
+  return { title, description, alternates: { canonical: path } };
+}
+
+export default async function TaskListServerComponent({ searchParams }: Props) {
   const [tasks, filterTree, params] = await Promise.all([
     listTasks(),
     listTaskFilters(),
@@ -53,6 +57,7 @@ export default async function TaskListServerComponent({
 
   return (
     <Layout active="tasks">
+      <h1 className="sr-only">Programmēšanas uzdevumi</h1>
       <AssignedTasks assignments={assignments} today={formatDate(new Date())} />
       <TaskList
         tasks={tasks.data ?? []}

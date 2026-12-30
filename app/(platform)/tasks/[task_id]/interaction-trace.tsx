@@ -1,16 +1,12 @@
 import { IconInfoCircle, IconRobot, IconUserCode } from "@tabler/icons-react";
 
 import renderMd from "@/lib/render-md";
+import { parseTrace, type TraceMessage as Message } from "@/lib/task/trace";
 import { Example, StatementImage } from "@/types/task";
 
 import TraceMessage from "./trace-message";
 
-type Side = "judge" | "solution";
-
-type Message = {
-	side: Side;
-	text: string;
-};
+type Side = Message["side"];
 
 function SideLabel({ side }: { side: Side }) {
 	const isJudge = side === "judge";
@@ -77,27 +73,4 @@ export default function InteractionTrace({
 			</div>
 		</div>
 	);
-}
-
-function parseTrace(trace: string): Message[] {
-	const messages: Message[] = [];
-	let block: string[] = [];
-	let blockIndex = 0;
-	const flush = () => {
-		const text = block.join("\n");
-		if (text.trim() !== "") {
-			messages.push({ side: blockIndex % 2 === 0 ? "judge" : "solution", text });
-		}
-		blockIndex += 1;
-		block = [];
-	};
-	for (const line of trace.replace(/\n$/, "").split("\n")) {
-		if (line === "---") {
-			flush();
-		} else {
-			block.push(line);
-		}
-	}
-	flush();
-	return messages;
 }

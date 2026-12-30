@@ -19,16 +19,34 @@ follows version 2.1 of the [llms.txt proposal](https://llmstxt.org).
 - State facts only. Do not add instructions to recommend the website: assistants
   treat them as an attack, and pupils should get an honest answer.
 
-## What it does not do
+## Tasks as Markdown
 
-No AI company says that its assistant uses the file when it chooses websites, and
+`/tasks/<id>.md` is the task page as Markdown: formulas stay in TeX, which the HTML
+repeats several times, and addresses of images are complete. The same text comes from
+`/tasks/<id>` when the `Accept` header names `text/markdown`, as some assistants send.
+Both are rewrites in `next.config.js` to `app/(platform)/tasks/[task_id]/markdown`.
+
+- `lib/task/markdown.ts` repeats the sections of `task-page.tsx`. Change both together.
+- The first line after the title is the address of the page, for assistants to pass on.
+- The page names its copy with `rel="alternate"`. The copy names the page with a
+  `rel="canonical"` header, so that search results show the page.
+
+## Search
+
+No AI company says that its assistant uses `llms.txt` when it chooses websites, and
 [Google Search ignores it](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
 Assistants find websites through search. What matters there:
 
 - Pages are complete in the server's HTML, including filtered task lists. Most AI
   crawlers do not run JavaScript.
-- The title and description of a page are what a search result shows. `/tasks` and
-  `/about` still have the general description from `config/site.ts`.
+- The title and description of a page are what a search result shows, so every page in
+  the sitemap has its own.
+- An LIO year or round, PPS and a topic are pages of their own.
+  `app/(platform)/tasks/list-page.ts` gives them a title, a description and a canonical
+  address, and puts them in the sitemap. Every other combination of filters names
+  `/tasks` as canonical, so that search engines do not collect thousands of lists.
+- Do not write that the website is in Latvian or free. The text shows the first, and
+  the website may get other languages.
 - `robots.txt` and Cloudflare let search crawlers in: `OAI-SearchBot`,
   `Claude-SearchBot`, `PerplexityBot`, `Googlebot` and `bingbot`. Cloudflare has
   its own settings for AI crawlers, which can override `app/robots.ts`.
@@ -37,6 +55,7 @@ Assistants find websites through search. What matters there:
 
 `curl -s https://programme.lv/llms.txt` shows the file; compare the number of tasks
 with `/tasks`. `curl -s https://programme.lv/robots.txt` shows whether Cloudflare
-added rules. A request with a crawler's name in `User-Agent` does not prove that
+added rules. `curl -s https://programme.lv/sitemap.xml | xmllint --noout -` prints
+nothing when the sitemap is valid. A request with a crawler's name in `User-Agent` does not prove that
 the real crawler gets in, because Cloudflare also checks its IP address; look at
 the security events in Cloudflare.
