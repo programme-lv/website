@@ -1,4 +1,5 @@
 import type { TaskFilterTree, TaskPreview } from "../../../types/task";
+import { formatAppearance } from "../../../lib/task/appearance-format";
 import { stageLabel } from "../../../lib/task/origin-compact";
 import {
   emptyTaskFilters,
@@ -22,13 +23,18 @@ export function commonTopics(tasks: TaskPreview[]) {
   return topicOptions(tasks).filter((topic) => topic.count >= MIN_TASKS_PER_TOPIC);
 }
 
-type TaskListPage = { path: string; title: string; description: string };
+type TaskListPage = {
+  path: string;
+  /** Short, because the browser tab shows it. The description has the full names. */
+  title: string;
+  description: string;
+};
 
 const ALL_TASKS: TaskListPage = {
   path: "/tasks",
-  title: "Programmēšanas uzdevumi",
+  title: "Uzdevumi",
   description:
-    "Īsi uzdevumi iesācējiem un Latvijas informātikas olimpiādes (LIO) uzdevumi ar automātisku pārbaudi.",
+    "Īsi programmēšanas uzdevumi iesācējiem un Latvijas informātikas olimpiādes (LIO) uzdevumi ar automātisku pārbaudi.",
 };
 
 /** The two easiest levels. */
@@ -47,8 +53,8 @@ export function describeTaskList(filters: TaskFilterSelection, query: string, ta
   if (path === BEGINNER_PATH) {
     return {
       path,
-      title: "Programmēšanas uzdevumi iesācējiem",
-      description: `${taskCount(count)} ar zemākajām grūtības pakāpēm un automātisku pārbaudi.`,
+      title: "Uzdevumi iesācējiem",
+      description: `Programmēšanas uzdevumi iesācējiem: ${taskCount(count)} ar zemākajām grūtības pakāpēm un automātisku pārbaudi.`,
     };
   }
   if (levels.length > 0 || (originId && topicId)) return ALL_TASKS;
@@ -57,22 +63,24 @@ export function describeTaskList(filters: TaskFilterSelection, query: string, ta
     const label = topicOptions(tasks).find((topic) => topic.id === topicId)?.label ?? topicId;
     return {
       path,
-      title: `Programmēšanas uzdevumi: ${label}`,
-      description: `${taskCount(count)} ar automātisku pārbaudi. Temats: ${label}.`,
+      title: `Uzdevumi: ${label}`,
+      description: `Programmēšanas uzdevumi par tematu "${label}": ${taskCount(count)} ar automātisku pārbaudi.`,
     };
   }
   if (originId === "PPS") {
     return {
       path,
-      title: "Pirmās programmēšanas skolas (PPS) uzdevumi",
-      description: `${taskCount(count)} pirmajiem soļiem programmēšanā, sagatavoti kopā ar PPS skolotājiem.`,
+      title: "PPS uzdevumi",
+      description: `${taskCount(count)} pirmajiem soļiem programmēšanā, sagatavoti kopā ar Pirmās programmēšanas skolas (PPS) skolotājiem.`,
     };
   }
   if (originId === "LIO" && (yearId || !stageId)) {
     const round = stageId ? ` ${stageLabel(stageId).toLowerCase()} kārtas` : "";
     return {
       path,
-      title: `LIO${yearId ? ` ${yearId}` : ""}${round} uzdevumi`,
+      title: yearId
+        ? formatAppearance({ olympiad: "LIO", year: yearId, stage: stageId ?? "", divisions: [] })
+        : "LIO uzdevumi",
       description: `${taskCount(count)} no ${yearId ? `${yearId}. gada ` : ""}Latvijas informātikas olimpiādes (LIO)${round} ar automātisku pārbaudi.`,
     };
   }
